@@ -1,15 +1,12 @@
 import React, { useEffect, useState } from "react";
 import {
   AbsoluteFill, Audio, Img, Sequence, cancelRender, continueRender, delayRender,
-  spring, staticFile, useCurrentFrame, useVideoConfig,
+  interpolate, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
+import { BAR_H, BAR_TOP, C, CAP_H, CAP_TOP, DIVIDER_TOP, FONT, HEADER_TOP, W, X0 } from "./theme";
+import { SceneView, Visual } from "./scenes";
+import { Mixed, ease } from "./ui";
 
-export type Visual =
-  | { type: "title"; text: string }
-  | { type: "bug"; text: string }
-  | { type: "fix"; text: string }
-  | { type: "steps"; items: string[] }
-  | { type: "term"; term: string; explain: string };
 export type Word = { text: string; startFrame: number; endFrame: number };
 export type Beat = { visual: Visual; durationInFrames: number; audio: string; words: Word[] };
 export type VideoProps = {
@@ -21,246 +18,164 @@ export type VideoProps = {
 export const totalFrames = (p: VideoProps): number =>
   p.beats.reduce((s, b) => s + b.durationInFrames, 0) + p.endCard.durationInFrames;
 
-const C = {
-  navy: "#16233B", navyDark: "#0E1728", card: "#1D2D4A", teal: "#5FA8A0", tealBright: "#6EC4BA",
-  red: "#EF4444", green: "#22C55E", text: "#F8FAFC", muted: "#CBD5E1", border: "rgba(95,168,160,0.28)",
-};
-// Locked safe zones: x 60-940, y 220-1560. Bands: stage 220-1260, captions 1260-1480, bar 1504-1544.
-const X0 = 60;
-const W = 880;
-const STAGE_TOP = 220;
-const STAGE_H = 1040;
-const CAP_TOP = 1260;
-const CAP_H = 220;
-const BAR_TOP = 1504;
-const BAR_H = 40;
-const FONT = "Cairo";
-
-const LATIN_RUN = /([A-Za-z][A-Za-z0-9.'-]*(?:\s+[A-Za-z][A-Za-z0-9.'-]*)*)/;
-
-const Mixed: React.FC<{ text: string; color?: string }> = ({ text, color }) => (
-  <>
-    {text.split(LATIN_RUN).map((part, i) =>
-      i % 2 === 1 ? (
-        <span key={i} dir="ltr" style={{ unicodeBidi: "isolate", color }}>{part}</span>
-      ) : (
-        <React.Fragment key={i}>{part}</React.Fragment>
-      ),
-    )}
-  </>
-);
-
 const useCairo = () => {
   const [handle] = useState(() => delayRender("Loading Cairo font"));
   useEffect(() => {
     const font = new FontFace(FONT, `url('${staticFile("fonts/Cairo.ttf")}') format('truetype')`, { weight: "200 1000" });
-    font.load()
-      .then(() => { document.fonts.add(font); continueRender(handle); })
-      .catch((err) => cancelRender(err));
+    font.load().then(() => { document.fonts.add(font); continueRender(handle); }).catch((err) => cancelRender(err));
   }, [handle]);
 };
 
-const enter = (frame: number, fps: number, delay = 0) =>
-  spring({ frame: frame - delay, fps, config: { damping: 200 } });
-
+// Navy gradient, slow ambient glow, faint dot grid that fades at the edges, and a soft vignette.
 const Background: React.FC = () => {
   const f = useCurrentFrame();
-  const x = 540 + Math.sin(f / 45) * 220;
-  const y = 740 + Math.cos(f / 60) * 260;
+  const gx = 540 + Math.sin(f / 70) * 90;
+  const gy = 780 + Math.cos(f / 90) * 110;
   return (
-    <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.navyDark} 0%, ${C.navy} 100%)` }}>
-      <div style={{
-        position: "absolute", left: x - 380, top: y - 380, width: 760, height: 760, borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(110,196,186,0.16) 0%, rgba(110,196,186,0) 70%)",
+    <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.navyDark} 0%, ${C.navy} 55%, ${C.navyDark} 100%)` }}>
+      <div style={{ position: "absolute", left: gx - 620, top: gy - 620, width: 1240, height: 1240, borderRadius: "50%", background: "radial-gradient(circle, rgba(110,196,186,0.13) 0%, rgba(110,196,186,0.05) 38%, rgba(110,196,186,0) 70%)" }} />
+      <AbsoluteFill style={{
+        backgroundImage: "radial-gradient(rgba(203,213,225,0.13) 1.7px, transparent 2px)", backgroundSize: "38px 38px", backgroundPosition: `${(f * 0.15) % 38}px 0px`,
+        WebkitMaskImage: "radial-gradient(ellipse 62% 48% at 50% 46%, #000 25%, transparent 85%)", maskImage: "radial-gradient(ellipse 62% 48% at 50% 46%, #000 25%, transparent 85%)",
       }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0,0,0,0) 55%, rgba(5,10,20,0.55) 100%)" }} />
     </AbsoluteFill>
   );
 };
 
-const Header: React.FC<{ aiLabel: string }> = ({ aiLabel }) => (
-  <>
-    <Img src={staticFile("brand/mark.svg")} style={{ position: "absolute", left: X0 + W - 72, top: STAGE_TOP + 16, width: 72, height: 72 }} />
-    <div dir="rtl" style={{
-      position: "absolute", left: X0, top: STAGE_TOP + 30, padding: "6px 18px", borderRadius: 999,
-      border: `2px solid ${C.border}`, color: C.muted, fontFamily: FONT, fontWeight: 700, fontSize: 30,
-    }}><Mixed text={aiLabel} /></div>
-  </>
-);
-
-const Stage: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div dir="rtl" style={{
-    position: "absolute", left: X0, top: STAGE_TOP + 120, width: W, height: STAGE_H - 140,
-    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-    fontFamily: FONT, color: C.text, textAlign: "center",
-  }}>{children}</div>
-);
-
-const Icon: React.FC<{ kind: "bug" | "fix"; scale: number }> = ({ kind, scale }) => {
-  const color = kind === "bug" ? C.red : C.green;
-  return (
-    <svg width={190} height={190} viewBox="0 0 100 100" style={{ transform: `scale(${scale})` }}>
-      <circle cx="50" cy="50" r="46" fill={color} fillOpacity={0.15} stroke={color} strokeWidth="5" />
-      {kind === "bug"
-        ? <path d="M33 33 L67 67 M67 33 L33 67" stroke={color} strokeWidth="9" strokeLinecap="round" />
-        : <path d="M28 52 L44 67 L72 36" stroke={color} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" fill="none" />}
-    </svg>
-  );
-};
-
-const VisualView: React.FC<{ v: Visual; duration: number }> = ({ v, duration }) => {
+// Brand on the right, "صوت AI" inline on the left, full-width divider that fills with overall progress (right to left).
+const Header: React.FC<{ aiLabel: string; total: number }> = ({ aiLabel, total }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const s = enter(frame, fps);
-  const pulse = 1 + 0.05 * Math.max(0, Math.sin((frame / fps) * Math.PI * 0.8));
-  if (v.type === "title") {
-    return (
-      <Stage>
-        <div style={{ fontSize: 92, fontWeight: 900, lineHeight: 1.35, opacity: s, transform: `translateY(${(1 - s) * 60}px) scale(${pulse})` }}>
-          <Mixed text={v.text} color={C.tealBright} />
-        </div>
-      </Stage>
-    );
-  }
-  if (v.type === "bug" || v.type === "fix") {
-    const pop = enter(frame, fps, 8);
-    return (
-      <Stage>
-        <div style={{
-          width: W, padding: "56px 48px", borderRadius: 36, background: C.card, border: `3px solid ${C.border}`,
-          display: "flex", flexDirection: "column", alignItems: "center", gap: 36,
-          opacity: s, transform: `translateX(${(1 - s) * 140}px)`,
-        }}>
-          <Icon kind={v.type} scale={pop * pulse} />
-          <div style={{ fontSize: 66, fontWeight: 800, lineHeight: 1.4 }}><Mixed text={v.text} /></div>
-        </div>
-      </Stage>
-    );
-  }
-  if (v.type === "steps") {
-    const n = v.items.length;
-    const gap = Math.max(18, Math.floor(duration / (n + 1)));
-    return (
-      <Stage>
-        <div style={{ width: W, display: "flex", flexDirection: "column", gap: 34 }}>
-          {v.items.map((item, i) => {
-            const k = enter(frame, fps, i * gap);
-            return (
-              <div key={i} style={{
-                display: "flex", alignItems: "center", gap: 28, padding: "28px 32px", borderRadius: 28,
-                background: C.card, border: `3px solid ${C.border}`, opacity: k, transform: `translateX(${(1 - k) * 120}px)`,
-              }}>
-                <div style={{
-                  flex: "0 0 auto", width: 84, height: 84, borderRadius: "50%", background: C.teal, color: C.navyDark,
-                  fontSize: 48, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center",
-                }}>{i + 1}</div>
-                <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.35, textAlign: "right" }}><Mixed text={item} /></div>
-              </div>
-            );
-          })}
-        </div>
-      </Stage>
-    );
-  }
-  const k2 = enter(frame, fps, 20);
+  const p = Math.min(1, frame / total);
   return (
-    <Stage>
-      <div dir="ltr" style={{ fontSize: 124, fontWeight: 900, color: C.tealBright, opacity: s, transform: `scale(${(0.8 + 0.2 * s) * pulse})` }}>
-        {v.term}
+    <>
+      <div dir="ltr" style={{ position: "absolute", left: X0, top: HEADER_TOP, width: W, height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", fontFamily: FONT }}>
+        <div dir="rtl" style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 26, fontWeight: 700, color: C.muted }}>
+          <div style={{ width: 10, height: 10, borderRadius: "50%", background: C.tealBright, boxShadow: "0 0 10px rgba(110,196,186,0.8)" }} />
+          <Mixed text={aiLabel} />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: C.text, letterSpacing: 1.5 }}>RAMEZ <span style={{ color: C.tealBright, margin: "0 6px" }}>/</span> QA ACADEMY</div>
+          <Img src={staticFile("brand/mark.svg")} style={{ width: 52, height: 52, borderRadius: 12, boxShadow: "0 6px 16px rgba(0,0,0,0.35)" }} />
+        </div>
       </div>
-      <div style={{ marginTop: 40, fontSize: 60, fontWeight: 700, color: C.muted, lineHeight: 1.45, opacity: k2 }}>
-        <Mixed text={v.explain} />
+      <div style={{ position: "absolute", left: X0, top: DIVIDER_TOP, width: W, height: 3, borderRadius: 2, background: "rgba(203,213,225,0.14)" }}>
+        <div style={{ position: "absolute", right: 0, top: 0, height: 3, width: W * p, borderRadius: 2, background: C.tealBright, boxShadow: "0 0 10px rgba(110,196,186,0.6)" }} />
       </div>
-    </Stage>
+    </>
   );
 };
 
 type Chunk = { words: Word[]; from: number; to: number };
 const toChunks = (words: Word[]): Chunk[] => {
   const groups: Word[][] = [];
-  for (let i = 0; i < words.length; i += 3) groups.push(words.slice(i, i + 3));
-  return groups.map((g, i) => ({
-    words: g,
-    from: g[0].startFrame,
-    to: i + 1 < groups.length ? groups[i + 1][0].startFrame : Number.MAX_SAFE_INTEGER,
-  }));
+  // Chunks of 3 words; a chunk never ends on "الـ"/"والـ", which always stays with the English word after it.
+  for (let i = 0; i < words.length;) {
+    let n = Math.min(3, words.length - i);
+    while (i + n < words.length && words[i + n - 1].text.endsWith("ـ")) n++;
+    groups.push(words.slice(i, i + n));
+    i += n;
+  }
+  return groups.map((g, i) => ({ words: g, from: g[0].startFrame, to: i + 1 < groups.length ? groups[i + 1][0].startFrame : Number.MAX_SAFE_INTEGER }));
 };
 
+// One caption chunk at a time (hard cuts). The active word lifts slightly in teal with a soft glow and underline.
+// "الـ" sits tight against the English word that follows it.
 const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
   const frame = useCurrentFrame();
   const chunk = toChunks(words).find((c) => frame >= c.from && frame < c.to);
   if (!chunk) return null;
-  // Group consecutive English words into one left-to-right island so "Bug Report" never flips.
-  const runs: { latin: boolean; words: Word[] }[] = [];
-  for (const w of chunk.words) {
+  const paint = (w: Word, key: React.Key) => {
+    const active = frame >= w.startFrame && frame < w.endFrame;
+    const k = active ? interpolate(frame, [w.startFrame, w.startFrame + 4], [0, 1], { extrapolateRight: "clamp" }) : 0;
+    return (
+      <span key={key} style={{
+        display: "inline-block", color: active ? C.tealBright : C.text, transform: `translateY(${-4 * k}px) scale(${1 + 0.05 * k})`,
+        textShadow: active ? "0 0 26px rgba(110,196,186,0.55)" : "0 4px 18px rgba(0,0,0,0.45)",
+        backgroundImage: active ? "linear-gradient(transparent 86%, rgba(110,196,186,0.55) 86%, rgba(110,196,186,0.55) 94%, transparent 94%)" : "none",
+      }}>{w.text}</span>
+    );
+  };
+  const items: { latin: boolean; words: Word[]; glue: boolean }[] = [];
+  chunk.words.forEach((w) => {
     const latin = /[A-Za-z]/.test(w.text);
-    const last = runs[runs.length - 1];
+    const last = items[items.length - 1];
     if (latin && last && last.latin) last.words.push(w);
-    else runs.push({ latin, words: [w] });
-  }
-  const paint = (w: Word, key: number) => (
-    <span key={key} style={{ color: frame >= w.startFrame && frame < w.endFrame ? C.tealBright : C.text }}>{w.text}</span>
-  );
-  const nodes: React.ReactNode[] = [];
-  runs.forEach((r, i) => {
-    if (i > 0) nodes.push(" ");
-    if (r.latin) {
-      const inner: React.ReactNode[] = [];
-      r.words.forEach((w, j) => { if (j > 0) inner.push(" "); inner.push(paint(w, j)); });
-      nodes.push(<span key={`r${i}`} dir="ltr" style={{ unicodeBidi: "isolate" }}>{inner}</span>);
-    } else {
-      nodes.push(<React.Fragment key={`r${i}`}>{paint(r.words[0], 0)}</React.Fragment>);
-    }
+    else items.push({ latin, words: [w], glue: Boolean(latin && last && !last.latin && last.words[last.words.length - 1].text.endsWith("ـ")) });
   });
+  const nodes: React.ReactNode[] = [];
+  items.forEach((it, i) => {
+    if (i > 0) nodes.push(it.glue ? <span key={`g${i}`} style={{ display: "inline-block", width: 6 }} /> : " ");
+    if (it.latin) {
+      const inner: React.ReactNode[] = [];
+      it.words.forEach((w, j) => { if (j > 0) inner.push(" "); inner.push(paint(w, j)); });
+      nodes.push(<span key={`r${i}`} dir="ltr" style={{ unicodeBidi: "isolate" }}>{inner}</span>);
+    } else nodes.push(paint(it.words[0], `r${i}`));
+  });
+  const chars = chunk.words.map((w) => w.text).join(" ").length;
+  const size = chars > 22 ? 54 : 62;
   return (
-    <div dir="rtl" style={{
-      position: "absolute", left: X0, top: CAP_TOP, width: W, height: CAP_H,
-      display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
-      fontFamily: FONT, fontWeight: 800, fontSize: 64, lineHeight: 1.3, color: C.text,
-    }}>
+    <div dir="rtl" style={{ position: "absolute", left: X0 + 16, top: CAP_TOP, width: W - 32, height: CAP_H, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.4, color: C.text, wordSpacing: 4 }}>
       <div>{nodes}</div>
     </div>
   );
 };
 
-const Progress: React.FC<{ total: number }> = ({ total }) => {
+// Small centred segments, one per scene, filled right to left. Hidden on the end card.
+const Progress: React.FC<{ lengths: number[] }> = ({ lengths }) => {
   const frame = useCurrentFrame();
-  const p = Math.min(1, frame / Math.max(1, total - 1));
+  const gap = 10, segW = 52;
+  const total = lengths.length * segW + (lengths.length - 1) * gap;
+  const left0 = X0 + (W - total) / 2;
+  let start = 0;
   return (
-    <div style={{ position: "absolute", left: X0, top: BAR_TOP, width: W, height: BAR_H, borderRadius: 20, background: C.card }}>
-      <div style={{ position: "absolute", right: 0, top: 0, height: BAR_H, width: W * p, borderRadius: 20, background: C.teal }} />
-    </div>
+    <>
+      {lengths.map((len, i) => {
+        const p = Math.max(0, Math.min(1, (frame - start) / len));
+        const left = left0 + total - (i + 1) * segW - i * gap;
+        start += len;
+        return (
+          <div key={i} style={{ position: "absolute", left, top: BAR_TOP, width: segW, height: BAR_H, borderRadius: BAR_H / 2, background: "rgba(203,213,225,0.16)", overflow: "hidden" }}>
+            <div style={{ position: "absolute", right: 0, top: 0, height: BAR_H, width: segW * p, background: C.tealBright }} />
+          </div>
+        );
+      })}
+    </>
   );
 };
 
 const EndCard: React.FC<{ line1: string; line2: string }> = ({ line1, line2 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const s = enter(frame, fps);
+  const s = ease(frame, fps, 0, 14);
+  const pill = ease(frame, fps, 10, 14);
+  const pulse = 0.5 + 0.5 * Math.sin(frame / 7);
   return (
-    <AbsoluteFill style={{ background: C.navy }}>
-      <div dir="rtl" style={{
-        position: "absolute", left: X0, top: STAGE_TOP, width: W, height: STAGE_H,
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 44,
-        fontFamily: FONT, color: C.text, textAlign: "center", opacity: s,
-      }}>
-        <Img src={staticFile("brand/mark.svg")} style={{ width: 200, height: 200 }} />
-        <div style={{ fontSize: 84, fontWeight: 900, lineHeight: 1.3 }}><Mixed text={line1} /></div>
-        <div dir="ltr" style={{ fontSize: 44, fontWeight: 700, color: C.tealBright }}>{line2}</div>
+    <div dir="rtl" style={{ position: "absolute", left: X0, top: 220, width: W, height: 1340, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 44, fontFamily: FONT, color: C.text, textAlign: "center" }}>
+      <div style={{ position: "relative", transform: `perspective(1200px) rotateX(${(1 - s) * 25}deg) scale(${0.8 + 0.2 * Math.min(1, s)})`, opacity: Math.min(1, s * 1.5) }}>
+        <div style={{ position: "absolute", left: -90, top: -90, width: 440, height: 440, borderRadius: "50%", background: "radial-gradient(circle, rgba(110,196,186,0.35) 0%, rgba(110,196,186,0) 65%)" }} />
+        <Img src={staticFile("brand/mark.svg")} style={{ position: "relative", width: 260, height: 260, borderRadius: 56, boxShadow: "0 30px 60px rgba(0,0,0,0.5)" }} />
       </div>
-    </AbsoluteFill>
+      <div dir="ltr" style={{ fontSize: 44, fontWeight: 900, letterSpacing: 5, opacity: s }}>RAMEZ <span style={{ color: C.tealBright }}>/ QA ACADEMY</span></div>
+      <div style={{ fontSize: 76, fontWeight: 900, lineHeight: 1.25, whiteSpace: "nowrap", opacity: s, textShadow: "0 10px 40px rgba(0,0,0,0.45)" }}><Mixed text={line1} /></div>
+      <div dir="ltr" style={{
+        padding: "22px 46px", borderRadius: 999, background: "rgba(110,196,186,0.14)", border: `3px solid ${C.tealBright}`,
+        fontSize: 44, fontWeight: 800, color: C.tealBright, opacity: pill, transform: `scale(${(0.85 + 0.15 * Math.min(1, pill)) * (1 + 0.02 * pulse)})`,
+        boxShadow: `0 0 ${28 + 26 * pulse}px rgba(110,196,186,${0.35 + 0.2 * pulse}), inset 0 1px 0 rgba(255,255,255,0.15)`,
+      }}>{line2}</div>
+    </div>
   );
 };
 
 export const Video: React.FC<VideoProps> = (props) => {
   useCairo();
-  const total = totalFrames(props);
   let cursor = 0;
-  const beatSeqs = props.beats.map((b, i) => {
+  const seqs = props.beats.map((b, i) => {
     const from = cursor;
     cursor += b.durationInFrames;
     return (
       <Sequence key={i} from={from} durationInFrames={b.durationInFrames}>
-        <VisualView v={b.visual} duration={b.durationInFrames} />
+        <SceneView v={b.visual} d={b.durationInFrames} />
         <Captions words={b.words} />
         <Audio src={staticFile(b.audio)} />
       </Sequence>
@@ -270,14 +185,14 @@ export const Video: React.FC<VideoProps> = (props) => {
   return (
     <AbsoluteFill>
       <Background />
+      {seqs}
       <Sequence from={0} durationInFrames={endFrom}>
-        <Header aiLabel={props.aiLabel} />
+        <Header aiLabel={props.aiLabel} total={endFrom} />
+        <Progress lengths={props.beats.map((b) => b.durationInFrames)} />
       </Sequence>
-      {beatSeqs}
       <Sequence from={endFrom} durationInFrames={props.endCard.durationInFrames}>
         <EndCard line1={props.endCard.line1} line2={props.endCard.line2} />
       </Sequence>
-      <Progress total={total} />
     </AbsoluteFill>
   );
 };

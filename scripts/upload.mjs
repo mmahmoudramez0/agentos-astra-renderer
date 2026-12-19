@@ -1,6 +1,8 @@
 // Uploads the four platform files to Supabase Storage with the signed URLs from the wake text,
 // verifies each public URL, and prints the one SQL statement that marks the asset ready.
-// Usage: node scripts/upload.mjs <asset_id>   (reads work/wake.txt, work/variants.json, work/storyboard.json)
+// Usage: node scripts/upload.mjs <asset_id>
+// Reads work/wake.txt, work/variants.json, work/storyboard.json, work/inspection.json, work/visual_review.json.
+// Refuses to upload unless inspect.mjs passed and ASTRA's own visual review says {"pass": true}.
 import fs from "node:fs";
 
 const assetId = process.argv[2];
@@ -12,6 +14,12 @@ const sb = JSON.parse(fs.readFileSync("work/storyboard.json", "utf8"));
 const keys = ["yt", "ig", "tt", "fb"];
 
 try {
+  if (!fs.existsSync("work/inspection.json")) throw new Error("run node scripts/inspect.mjs first");
+  const inspection = JSON.parse(fs.readFileSync("work/inspection.json", "utf8"));
+  if (inspection.ok !== true) throw new Error(`inspection failed: ${(inspection.errors || [])[0] || "unknown"}`);
+  if (!fs.existsSync("work/visual_review.json")) throw new Error("work/visual_review.json is missing (visual review not done)");
+  const review = JSON.parse(fs.readFileSync("work/visual_review.json", "utf8"));
+  if (review.pass !== true || typeof review.notes !== "string" || review.notes.length < 10) throw new Error("work/visual_review.json must be {\"pass\": true, \"notes\": \"<what you checked>\"}");
   const variants = {};
   for (const k of keys) {
     const K = k.toUpperCase();
@@ -30,7 +38,7 @@ try {
     topic: sb.topic, pillar: sb.pillar, hook: sb.hook, cta_variant_id: sb.cta_variant_id,
     youtube_title: sb.youtube_title, captions: sb.captions, storyboard: sb.beats,
   };
-  const qa = { checks: "build.mjs and finish.mjs passed", seconds: v.seconds, lufs: Object.fromEntries(keys.map((k) => [k, variants[k].lufs])) };
+  const qa = { renderer: "v2", checks: "build.mjs, finish.mjs and inspect.mjs passed", seconds: v.seconds, lufs: Object.fromEntries(keys.map((k) => [k, variants[k].lufs])), inspection: { errors: inspection.errors, warnings: inspection.warnings, frames: inspection.frames.length }, visual_review: review };
   const q = (o) => `$j$${JSON.stringify(o)}$j$::jsonb`;
   const sql = `update agentos.assets set status = 'ready', storage_path = '${variants.yt.storage_path}', public_url = '${variants.yt.public_url}', bytes = ${maxBytes}, duration_s = ${v.seconds.toFixed(2)}, qa_score = 10, qa_report = ${q(qa)}, manifest = ${q(manifest)}, variants = ${q(variants)} where asset_id = '${assetId}' and status = 'rendering' returning asset_id, status;`;
   fs.writeFileSync("work/asset_ready.sql", sql);
