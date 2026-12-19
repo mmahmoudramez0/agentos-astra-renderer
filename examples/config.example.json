@@ -1,0 +1,89 @@
+{
+  "voice_id": "SET_IN_STEP_5",
+  "model_id": "eleven_v4",
+  "fps": 30,
+  "words_min": 95,
+  "words_max": 120,
+  "hook_max_words": 10,
+  "sentence_max_words": 12,
+  "latin_tokens_per_sentence_max": 4,
+  "beats_min": 4,
+  "beats_max": 7,
+  "duration_min_s": 25,
+  "duration_max_s": 45,
+  "max_bytes": 47185920,
+  "lufs_target": -14,
+  "lufs_tolerance": 1,
+  "end_card": {
+    "line1": "ورشة مجانية 30 ديسمبر",
+    "line2": "ramez-qa-workshop.netlify.app",
+    "seconds": 3.2
+  },
+  "ai_label": "صوت AI",
+  "ai_disclosure_caption": "صوت الفيديو مولّد بالذكاء الاصطناعي",
+  "banned_terms": [
+    "API",
+    "HTTP",
+    "Selenium",
+    "Playwright",
+    "Cypress",
+    "Postman",
+    "automation",
+    "أتمتة",
+    "وظيفة مضمونة",
+    "شغل مضمون",
+    "دخل مضمون",
+    "آخر فرصة",
+    "الأماكن محدودة",
+    "العرض ينتهي"
+  ],
+  "caption_rules": {
+    "youtube": {
+      "must_contain": [
+        "https://ramez-qa-workshop.netlify.app/?src=yt"
+      ]
+    },
+    "instagram": {
+      "must_contain": [
+        "اكتب كلمة ورشة أو QA في الكومنت وهبعتلك رابط التسجيل فوراً"
+      ]
+    },
+    "tiktok": {
+      "must_contain": [
+        "https://ramez-qa-workshop.netlify.app/?src=tt"
+      ]
+    },
+    "facebook": {
+      "must_contain": [
+        "اكتب كلمة ورشة أو QA في الكومنت وهبعتلك رابط التسجيل فوراً"
+      ]
+    }
+  },
+  "cta_variants": [
+    {
+      "id": "cta1",
+      "text": "لو عايز تبدأ صح، الورشة المجانية مستنياك."
+    },
+    {
+      "id": "cta2",
+      "text": "سجّل في الورشة المجانية واعرف الطريق خطوة بخطوة."
+    },
+    {
+      "id": "cta3",
+      "text": "تعالى الورشة المجانية ونطبّق ده سوا."
+    },
+    {
+      "id": "cta4",
+      "text": "عايز تفهم الـ QA من الصفر؟ تعالى الورشة المجانية."
+    },
+    {
+      "id": "cta5",
+      "text": "الخطوة الجاية إنك تحضر الورشة المجانية."
+    },
+    {
+      "id": "cta6",
+      "text": "لو الكلام ده عاجبك، هتحب الورشة المجانية."
+    }
+  ],
+  "allowed_url_prefix": "https://ramez-qa-workshop.netlify.app/?src="
+}

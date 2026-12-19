@@ -1,0 +1,22 @@
+{
+  "pillar": "faceless",
+  "topic": "إزاي تكتب Bug Report صح",
+  "hook": "الـ Bug اللي مش متكتب صح، محدش هيصلحه.",
+  "previous_cta_variant_id": "cta1",
+  "cta_variant_id": "cta2",
+  "youtube_title": "إزاي تكتب Bug Report صح؟ #QA #Shorts",
+  "beats": [
+    { "narration": "الـ Bug اللي مش متكتب صح، محدش هيصلحه. خليني أوريك الفرق في أقل من دقيقة.", "visual": { "type": "title", "text": "Bug Report صح؟" } },
+    { "narration": "تخيل إنك لقيت مشكلة في صفحة الدفع. كتبت جملة واحدة بس: الزرار مش شغال. المطور هيقرا ومش هيفهم إنت قصدك إيه.", "visual": { "type": "bug", "text": "الزرار مش شغال" } },
+    { "narration": "الـ Bug Report الكويس فيه تلات حاجات أساسية. خطوات تكرار المشكلة بالترتيب. الـ Expected Result، يعني المفروض يحصل إيه. والـ Actual Result، يعني اللي حصل فعلاً.", "visual": { "type": "steps", "items": ["خطوات التكرار", "Expected Result", "Actual Result"] } },
+    { "narration": "وكمان حدد الـ Severity، يعني المشكلة دي مأثرة على المستخدم قد إيه. وحط صورة للشاشة لو تقدر.", "visual": { "type": "term", "term": "Severity", "explain": "المشكلة مأثرة قد إيه" } },
+    { "narration": "دلوقتي المطور يقدر يكرر المشكلة ويصلحها من أول مرة. ده الفرق بين Tester عادي و QA شاطر.", "visual": { "type": "fix", "text": "Bug Report واضح" } },
+    { "narration": "سجّل في الورشة المجانية واعرف الطريق خطوة بخطوة.", "visual": { "type": "title", "text": "ورشة مجانية" } }
+  ],
+  "captions": {
+    "youtube": "إزاي تكتب Bug Report المطور يفهمه من أول مرة\nسجّل في الورشة المجانية: https://ramez-qa-workshop.netlify.app/?src=yt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "instagram": "إزاي تكتب Bug Report صح؟\nاكتب كلمة ورشة أو QA في الكومنت وهبعتلك رابط التسجيل فوراً\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "tiktok": "إزاي تكتب Bug Report صح؟\nالتسجيل في الورشة المجانية: https://ramez-qa-workshop.netlify.app/?src=tt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "facebook": "إزاي تكتب Bug Report صح؟\nاكتب كلمة ورشة أو QA في الكومنت وهبعتلك رابط التسجيل فوراً\nصوت الفيديو مولّد بالذكاء الاصطناعي"
+  }
+}
