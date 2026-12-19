@@ -12,7 +12,9 @@ export type Beat = { visual: Visual; durationInFrames: number; audio: string; wo
 export type VideoProps = {
   beats: Beat[];
   endCard: { durationInFrames: number; line1: string; line2: string };
-  aiLabel: string;
+  aiLabel: string; // "صوت AI" for faceless; "" for course clips (real voice)
+  audio?: string; // course clips: one continuous track for all beats (beats then have audio "")
+  headerLabel?: string; // course clips: "من الكورس" shown where the AI chip sits
 };
 
 export const totalFrames = (p: VideoProps): number =>
@@ -44,7 +46,7 @@ const Background: React.FC = () => {
 };
 
 // Brand on the right, "صوت AI" inline on the left, full-width divider that fills with overall progress (right to left).
-const Header: React.FC<{ aiLabel: string; total: number }> = ({ aiLabel, total }) => {
+const Header: React.FC<{ aiLabel: string; headerLabel?: string; total: number }> = ({ aiLabel, headerLabel, total }) => {
   const frame = useCurrentFrame();
   const p = Math.min(1, frame / total);
   return (
@@ -52,7 +54,7 @@ const Header: React.FC<{ aiLabel: string; total: number }> = ({ aiLabel, total }
       <div dir="ltr" style={{ position: "absolute", left: X0, top: HEADER_TOP, width: W, height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", fontFamily: FONT }}>
         <div dir="rtl" style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 26, fontWeight: 700, color: C.muted }}>
           <div style={{ width: 10, height: 10, borderRadius: "50%", background: C.tealBright, boxShadow: "0 0 10px rgba(110,196,186,0.8)" }} />
-          <Mixed text={aiLabel} />
+          <Mixed text={aiLabel || headerLabel || ""} />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ fontSize: 28, fontWeight: 800, color: C.text, letterSpacing: 1.5 }}>RAMEZ <span style={{ color: C.tealBright, margin: "0 6px" }}>/</span> QA ACADEMY</div>
@@ -116,7 +118,7 @@ const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
   const size = chars > 22 ? 54 : 62;
   return (
     <div dir="rtl" style={{ position: "absolute", left: X0 + 16, top: CAP_TOP, width: W - 32, height: CAP_H, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.4, color: C.text, wordSpacing: 4 }}>
-      <div>{nodes}</div>
+      <div dir="rtl" style={{ unicodeBidi: "isolate" }}>{nodes}</div>
     </div>
   );
 };
@@ -177,7 +179,7 @@ export const Video: React.FC<VideoProps> = (props) => {
       <Sequence key={i} from={from} durationInFrames={b.durationInFrames}>
         <SceneView v={b.visual} d={b.durationInFrames} />
         <Captions words={b.words} />
-        <Audio src={staticFile(b.audio)} />
+        {b.audio ? <Audio src={staticFile(b.audio)} /> : null}
       </Sequence>
     );
   });
@@ -185,9 +187,10 @@ export const Video: React.FC<VideoProps> = (props) => {
   return (
     <AbsoluteFill>
       <Background />
+      {props.audio ? <Sequence from={0} durationInFrames={endFrom}><Audio src={staticFile(props.audio)} /></Sequence> : null}
       {seqs}
       <Sequence from={0} durationInFrames={endFrom}>
-        <Header aiLabel={props.aiLabel} total={endFrom} />
+        <Header aiLabel={props.aiLabel} headerLabel={props.headerLabel} total={endFrom} />
         <Progress lengths={props.beats.map((b) => b.durationInFrames)} />
       </Sequence>
       <Sequence from={endFrom} durationInFrames={props.endCard.durationInFrames}>

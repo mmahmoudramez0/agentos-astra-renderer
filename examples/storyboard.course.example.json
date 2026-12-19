@@ -1,0 +1,78 @@
+{
+  "pillar": "course",
+  "moment_id": "M-00001",
+  "topic": "Password غلط والنظام دخلك: كيف تكتب الـ Bug Report",
+  "clip_start_s": 3.6,
+  "clip_end_s": 37.7,
+  "youtube_title": "كتبت Password غلط ودخلت؟ هذا Bug Critical #QA #Shorts",
+  "word_fixes": [
+    {
+      "i": 30,
+      "text": "كـ"
+    },
+    {
+      "i": 39,
+      "text": "والـ Expected"
+    },
+    {
+      "i": 40,
+      "text": "Result"
+    },
+    {
+      "i": 41,
+      "text": "والـ Actual"
+    },
+    {
+      "i": 42,
+      "text": "Result"
+    }
+  ],
+  "beats": [
+    {
+      "start_word": 0,
+      "visual": {
+        "type": "hook",
+        "text": "كتبت Password غلط ودخلت؟",
+        "emphasis": "غلط"
+      }
+    },
+    {
+      "start_word": 8,
+      "visual": {
+        "type": "login",
+        "expected": "رسالة خطأ واضحة",
+        "actual": "دخل الحساب عادي",
+        "outcome": "bug"
+      }
+    },
+    {
+      "start_word": 27,
+      "visual": {
+        "type": "bug_report",
+        "title": "Login يقبل Password غلط",
+        "steps": [
+          "افتح صفحة Login",
+          "اكتب Password غلط",
+          "اضغط دخول"
+        ],
+        "expected": "تظهر رسالة خطأ",
+        "actual": "يدخل الحساب عادي",
+        "severity": "Critical"
+      }
+    },
+    {
+      "start_word": 43,
+      "visual": {
+        "type": "challenge",
+        "scenario": "أي أحد يقدر يدخل على حساب غيره",
+        "question": "ليش هذا Bug من نوع Critical؟"
+      }
+    }
+  ],
+  "captions": {
+    "youtube": "Password غلط والنظام دخلك؟ هذا Bug Critical. من كورس Software QA from Zero\nhttps://ramez-qa-workshop.netlify.app/?src=yt",
+    "instagram": "Password غلط والنظام دخلك؟ هذا Bug Critical.\nاكتب كلمة ورشة أو QA في التعليقات وأرسل لك رابط التسجيل على طول",
+    "tiktok": "Password غلط والنظام دخلك؟ هذا Bug Critical.\nhttps://ramez-qa-workshop.netlify.app/?src=tt",
+    "facebook": "Password غلط والنظام دخلك؟ هذا Bug Critical.\nاكتب كلمة ورشة أو QA في التعليقات وأرسل لك رابط التسجيل على طول"
+  }
+}

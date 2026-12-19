@@ -37,8 +37,10 @@ try {
   const manifest = {
     topic: sb.topic, pillar: sb.pillar, hook: sb.hook, cta_variant_id: sb.cta_variant_id,
     youtube_title: sb.youtube_title, captions: sb.captions, storyboard: sb.beats,
+    ai_voice: sb.pillar !== "course",
+    ...(sb.pillar === "course" ? { moment_id: sb.moment_id, clip_start_s: sb.clip_start_s, clip_end_s: sb.clip_end_s } : {}),
   };
-  const qa = { renderer: "v2", checks: "build.mjs, finish.mjs and inspect.mjs passed", seconds: v.seconds, lufs: Object.fromEntries(keys.map((k) => [k, variants[k].lufs])), inspection: { errors: inspection.errors, warnings: inspection.warnings, frames: inspection.frames.length }, visual_review: review };
+  const qa = { renderer: "v2.2", checks: `${sb.pillar === "course" ? "course_build.mjs" : "build.mjs"}, finish.mjs and inspect.mjs passed`, seconds: v.seconds, lufs: Object.fromEntries(keys.map((k) => [k, variants[k].lufs])), inspection: { errors: inspection.errors, warnings: inspection.warnings, frames: inspection.frames.length }, visual_review: review };
   const q = (o) => `$j$${JSON.stringify(o)}$j$::jsonb`;
   const sql = `update agentos.assets set status = 'ready', storage_path = '${variants.yt.storage_path}', public_url = '${variants.yt.public_url}', bytes = ${maxBytes}, duration_s = ${v.seconds.toFixed(2)}, qa_score = 10, qa_report = ${q(qa)}, manifest = ${q(manifest)}, variants = ${q(variants)} where asset_id = '${assetId}' and status = 'rendering' returning asset_id, status;`;
   fs.writeFileSync("work/asset_ready.sql", sql);
