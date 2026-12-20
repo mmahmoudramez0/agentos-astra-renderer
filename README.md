@@ -1,4 +1,4 @@
-# agentos-astra-renderer (v2.2)
+# agentos-astra-renderer (v2.3)
 
 Renderer used by the ASTRA routine of Agent OS V7. Do not edit by hand; changes come only from a new Agent OS build spec.
 

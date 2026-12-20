@@ -49,9 +49,10 @@ const stt = async (file) => {
     if ((res.status === 429 || res.status >= 500) && attempt < 5) { await sleep(10000 * attempt); continue; }
     if (res.status !== 200) throw new Error(`Munsit STT ${res.status}: ${text.slice(0, 300)}`);
     const body = JSON.parse(text);
-    const ts = body?.data?.timestamps;
-    if (!Array.isArray(ts)) throw new Error("Munsit STT returned no timestamps");
-    return { words: ts.filter((t) => typeof t.word === "string" && t.word.trim()), credits: body?.data?.stats?.billing?.total_credits ?? null };
+    if (!body || typeof body.data !== "object" || body.data === null) throw new Error(`Munsit STT returned no data: ${text.slice(0, 200)}`);
+    // A segment with no speech (a break, silence, music) comes back without timestamps: keep it as zero words.
+    const ts = Array.isArray(body.data.timestamps) ? body.data.timestamps : [];
+    return { words: ts.filter((t) => typeof t.word === "string" && t.word.trim()), credits: body.data.stats?.billing?.total_credits ?? null };
   }
   throw new Error("Munsit STT kept failing");
 };

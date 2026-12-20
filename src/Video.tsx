@@ -159,7 +159,7 @@ const EndCard: React.FC<{ line1: string; line2: string }> = ({ line1, line2 }) =
         <Img src={staticFile("brand/mark.svg")} style={{ position: "relative", width: 260, height: 260, borderRadius: 56, boxShadow: "0 30px 60px rgba(0,0,0,0.5)" }} />
       </div>
       <div dir="ltr" style={{ fontSize: 44, fontWeight: 900, letterSpacing: 5, opacity: s }}>RAMEZ <span style={{ color: C.tealBright }}>/ QA ACADEMY</span></div>
-      <div style={{ fontSize: 76, fontWeight: 900, lineHeight: 1.25, whiteSpace: "nowrap", opacity: s, textShadow: "0 10px 40px rgba(0,0,0,0.45)" }}><Mixed text={line1} /></div>
+      <div style={{ fontSize: line1.length > 22 ? 70 : 76, fontWeight: 900, lineHeight: 1.3, whiteSpace: line1.length > 22 ? "normal" : "nowrap", maxWidth: 820, opacity: s, textShadow: "0 10px 40px rgba(0,0,0,0.45)" }}><Mixed text={line1} /></div>
       <div dir="ltr" style={{
         padding: "22px 46px", borderRadius: 999, background: "rgba(110,196,186,0.14)", border: `3px solid ${C.tealBright}`,
         fontSize: 44, fontWeight: 800, color: C.tealBright, opacity: pill, transform: `scale(${(0.85 + 0.15 * Math.min(1, pill)) * (1 + 0.02 * pulse)})`,
