@@ -5,11 +5,11 @@ import { C, FONT, SHADOW_DARK, SHADOW_LIGHT, STAGE_H, STAGE_TOP, W, X0 } from ".
 const LATIN_RUN = /([A-Za-z0-9][A-Za-z0-9.'@:/%$-]*(?:\s+[A-Za-z0-9][A-Za-z0-9.'@:/%$-]*)*)/;
 
 // "الـ Bug" → keep the prefix tight against the English word.
-export const tighten = (text: string) => text.replace(/ـ\s+(?=[A-Za-z])/g, "ـ\u200A");
+export const tighten = (text: string) => text.replace(/ـ\s+(?=[A-Za-z])/g, "ـ\u2009");
 
 // Arabic text with every English run isolated left-to-right so "Bug Report" never flips.
 export const Mixed: React.FC<{ text: string; latinColor?: string }> = ({ text, latinColor }) => (
-  <>
+  <span>
     {tighten(text).split(LATIN_RUN).map((part, i) =>
       i % 2 === 1 ? (
         <span key={i} dir="ltr" style={{ unicodeBidi: "isolate", color: latinColor }}>{part}</span>
@@ -17,7 +17,7 @@ export const Mixed: React.FC<{ text: string; latinColor?: string }> = ({ text, l
         <React.Fragment key={i}>{part}</React.Fragment>
       ),
     )}
-  </>
+  </span>
 );
 
 export const ease = (frame: number, fps: number, delay = 0, damping = 200) =>

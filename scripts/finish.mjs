@@ -13,7 +13,16 @@ const LN = `I=${cfg.lufs_target}:TP=-1.5:LRA=11`;
 
 try {
   const m = lastJson(ffmpegStderr(["-hide_banner", "-i", "out/master.mp4", "-map", "0:a:0", "-af", `loudnorm=${LN}:print_format=json`, "-f", "null", "-"]));
-  const filter = `loudnorm=${LN}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
+  // Plain gain + a peak limiter. A sharp peak in the voice can no longer leave the whole video too quiet.
+  const chain = (g) => `volume=${g.toFixed(2)}dB,aresample=192000,alimiter=limit=0.68:attack=3:release=60:level=false,aresample=48000`;
+  let gain = cfg.lufs_target - Number(m.input_i);
+  for (let k = 0; k < 4; k++) {
+    const t = lastJson(ffmpegStderr(["-hide_banner", "-i", "out/master.mp4", "-map", "0:a:0", "-af", `${chain(gain)},loudnorm=${LN}:print_format=json`, "-f", "null", "-"]));
+    const miss = cfg.lufs_target - Number(t.input_i);
+    if (Math.abs(miss) < 0.15) break;
+    gain += miss;
+  }
+  const filter = chain(gain);
   const out = {};
   const errors = [];
   const hashes = new Set();
@@ -29,9 +38,10 @@ try {
     const sha256 = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
     if (bytes > cfg.max_bytes) errors.push(`${key}: ${bytes} bytes is over ${cfg.max_bytes}`);
     if (Math.abs(lufs - cfg.lufs_target) > cfg.lufs_tolerance) errors.push(`${key}: loudness ${lufs} LUFS is outside ${cfg.lufs_target} +/- ${cfg.lufs_tolerance}`);
+    if (Number(meas.input_tp) > -0.9) errors.push(`${key}: true peak ${meas.input_tp} dBTP is over -0.9`);
     if (hashes.has(sha256)) errors.push(`${key}: sha256 is not unique`);
     hashes.add(sha256);
-    out[key] = { file, bytes, sha256, lufs };
+    out[key] = { file, bytes, sha256, lufs, true_peak: Number(meas.input_tp) };
   }
   if (seconds < cfg.duration_min_s || seconds > cfg.duration_max_s) errors.push(`duration ${seconds.toFixed(2)} s outside ${cfg.duration_min_s}-${cfg.duration_max_s} s`);
   const result = { ok: errors.length === 0, seconds, variants: out, errors };

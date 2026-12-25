@@ -32,47 +32,107 @@
       "start_word": 0,
       "visual": {
         "type": "hook",
-        "text": "كتبت Password غلط ودخلت؟",
-        "emphasis": "غلط"
+        "object": "page",
+        "line1_small": "كتبت Password غلط",
+        "line1_big": "وش المفروض يصير؟",
+        "line2_small": "المفروض تطلع",
+        "line2_hot": "رسالة خطأ!",
+        "turn_on": "المفروض",
+        "hit_on": "رسالة",
+        "id": "app.example.test/login",
+        "title": "Password غلط",
+        "stamp": "WRONG",
+        "before_label": "كلمة السر",
+        "before_text": "غلط",
+        "after_label": "المفروض",
+        "after_text": "رسالة خطأ"
       }
     },
     {
-      "start_word": 8,
+      "start_word": 16,
       "visual": {
-        "type": "login",
-        "expected": "رسالة خطأ واضحة",
-        "actual": "دخل الحساب عادي",
+        "type": "site",
+        "url": "app.example.test/login",
+        "icon": "lock",
+        "item": "صفحة Login",
+        "item_sub": "user@example.test",
+        "field": "Password",
+        "fill": "Password غلط",
+        "fill_on": "بس",
+        "button": "Login",
+        "click_on": "صار",
+        "busy": "لحظة",
+        "done": "دخل عادي!",
+        "done_on": "عادي",
         "outcome": "bug"
       }
     },
     {
-      "start_word": 27,
+      "start_word": 23,
       "visual": {
-        "type": "bug_report",
-        "title": "Login يقبل Password غلط",
-        "steps": [
-          "افتح صفحة Login",
-          "اكتب Password غلط",
-          "اضغط دخول"
-        ],
-        "expected": "تظهر رسالة خطأ",
-        "actual": "يدخل الحساب عادي",
-        "severity": "Critical"
+        "type": "steps",
+        "title": "هنا دورك كـ QA",
+        "items": [
+          {
+            "text": "هذا Bug خطير",
+            "on": "خطير",
+            "bad": true
+          },
+          {
+            "text": "اكتب Bug Report واضح",
+            "on": "تكتب"
+          }
+        ]
       }
     },
     {
-      "start_word": 43,
+      "start_word": 34,
       "visual": {
-        "type": "challenge",
-        "scenario": "أي أحد يقدر يدخل على حساب غيره",
-        "question": "ليش هذا Bug من نوع Critical؟"
+        "type": "report",
+        "id": "QA-101",
+        "title": "Login يقبل Password غلط",
+        "status_before": "Draft",
+        "status_after": "Open",
+        "steps": [
+          "افتح صفحة Login",
+          "اكتب Password غلط",
+          "اضغط Login"
+        ],
+        "steps_on": "الخطوات",
+        "expected": "تظهر رسالة خطأ",
+        "expected_on": "Expected",
+        "actual": "يدخل الحساب عادي",
+        "actual_on": "Actual",
+        "button": "Critical",
+        "button_on": "severity",
+        "stamp": "CRITICAL"
+      }
+    },
+    {
+      "start_word": 46,
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Severity",
+          "text": "Critical",
+          "bad": true,
+          "on": "critical"
+        },
+        "right": {
+          "title": "السبب",
+          "text": "أي أحد يدخل",
+          "on": "أحد"
+        },
+        "verdict": "حساب غيره مفتوح!",
+        "verdict_bad": true,
+        "verdict_on": "حساب"
       }
     }
   ],
   "captions": {
     "youtube": "Password غلط والنظام دخلك؟ هذا Bug Critical. من كورس Software QA from Zero\nhttps://ramez-qa-waitlist.netlify.app/?src=yt",
-    "instagram": "Password غلط والنظام دخلك؟ هذا Bug Critical.\nاكتب كلمة QA في التعليقات وأرسل لك رابط قائمة الانتظار على طول",
+    "instagram": "Password غلط والنظام دخلك؟ هذا Bug Critical.\nاكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار",
     "tiktok": "Password غلط والنظام دخلك؟ هذا Bug Critical.\nhttps://ramez-qa-waitlist.netlify.app/?src=tt",
-    "facebook": "Password غلط والنظام دخلك؟ هذا Bug Critical.\nاكتب كلمة QA في التعليقات وأرسل لك رابط قائمة الانتظار على طول"
+    "facebook": "Password غلط والنظام دخلك؟ هذا Bug Critical.\nاكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار"
   }
 }

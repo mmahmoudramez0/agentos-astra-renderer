@@ -1,68 +1,185 @@
 {
   "pillar": "faceless",
-  "topic": "زر الدفع يخصم المبلغ والطلب ما يوصل: كيف تكتب Bug Report يفهمه المطوّر",
-  "hook": "العميل دفع، والطلب ما وصل!",
-  "previous_cta_variant_id": "cta1",
-  "cta_variant_id": "cta4",
-  "youtube_title": "العميل دفع والطلب ما وصل؟ كذا تكتب Bug Report #QA #Shorts",
+  "topic": "المطوّر قفل الـ Bug وقال Works on my machine: ترد عليه إزاي",
+  "hook": "الـ Developer قفل الـ Bug بتاعك!",
+  "previous_cta_variant_id": "cta2",
+  "cta_variant_id": "cta1",
+  "youtube_title": "الـ Developer قفل الـ Bug بتاعك؟ متسكتش #QA #Shorts",
   "beats": [
     {
-      "narration": "العميل دفع، والطلب ما وصل! وش تسوي أول شيء؟",
+      "narration": "الـ Developer قفل الـ Bug بتاعك! لو سكتّ، هتلبسها إنت.",
+      "say": "الـ Developer أَفَل الـ Bug بتاعَك! لَو سِكِتّ، هَتِلبِسها إنتَ.",
+      "tone": "angry",
       "visual": {
         "type": "hook",
-        "text": "العميل دفع والطلب ما وصل!",
-        "emphasis": "دفع"
+        "object": "ticket",
+        "line1_small": "الـ Developer",
+        "line1_big": "قفل الـ Bug بتاعك!",
+        "line2_small": "لو سكتّ",
+        "line2_hot": "هتلبسها إنت!",
+        "turn_on": "لو",
+        "hit_on": "هتلبسها",
+        "id": "QA-482",
+        "title": "العميل بيدفع والطلب مش بيتسجّل",
+        "stamp": "CLOSED",
+        "before_label": "المسؤول",
+        "before_text": "Developer",
+        "after_label": "لو نزلت للعميل",
+        "after_text": "هتتحسب عليك"
       }
     },
     {
-      "narration": "جرّبها بنفسك. تضغط زر الدفع، والمبلغ ينخصم، بس رقم الطلب ما يطلع.",
+      "narration": "كاتبلك Works on my machine، والـ Release بكرة. العميل هيدفع، والطلب هيضيع! متردّش عليه.",
+      "say": "كاتِبلَك Works on my machine، والـ Release بُكرَة. العَميل هَيِدفَع، والطَلَب هَيِضيع! مَترُدِّش عَليه.",
+      "tone": "serious",
       "visual": {
-        "type": "cart",
-        "product": "سماعة لاسلكية",
-        "price": "199 ريال",
-        "note": "انخصم المبلغ بدون طلب",
-        "outcome": "bug"
-      }
-    },
-    {
-      "narration": "هنا في الشغل تحتاج الـ Bug Report. اكتب الخطوات، والـ Expected رقم طلب يطلع، والـ Actual ما طلع شيء.",
-      "visual": {
-        "type": "bug_report",
-        "title": "الدفع ينجح والطلب ما يتسجل",
-        "steps": [
-          "أضف المنتج للسلة",
-          "ادفع بالبطاقة",
-          "راجع رقم الطلب"
+        "type": "chat",
+        "from": "Developer",
+        "from_tag": "DEV",
+        "text": "Works on my machine",
+        "text_on": "Works",
+        "terminal": [
+          "$ npm run dev",
+          "> checkout  ok",
+          "> payment   ok",
+          "> 42 passed"
         ],
-        "expected": "يطلع رقم الطلب",
-        "actual": "ما يطلع أي رقم",
-        "severity": "Critical"
+        "extras": [
+          {
+            "kind": "countdown",
+            "text": "الـ Release بكرة",
+            "timer": "10:00:00",
+            "on": "Release"
+          },
+          {
+            "kind": "card",
+            "text": "450 جنيه",
+            "on": "هيدفع"
+          },
+          {
+            "kind": "lost",
+            "item": "طلب جديد",
+            "text": "الطلب ضاع",
+            "on": "هيضيع"
+          }
+        ],
+        "reply": {
+          "text": "يا عم شغّال إزاي؟!!",
+          "on": "متردّش"
+        }
       }
     },
     {
-      "narration": "والحين طبّقها بيدك: كرّر الخطوات مرتين، وصوّر الشاشة، وارفع الـ Bug.",
+      "narration": "افتح الموقع، وادفع تاني بنفس الكارت.",
+      "say": "افتَح المَوئِع، وِادفَع تاني بِنَفس الكارت.",
+      "tone": "serious",
       "visual": {
-        "type": "steps",
-        "items": [
-          "كرّر الخطوات مرتين",
-          "صوّر الشاشة",
-          "ارفع الـ Bug"
-        ]
+        "type": "site",
+        "url": "staging.shop.test/checkout",
+        "icon": "product",
+        "item": "سماعة لاسلكية",
+        "item_sub": "450 جنيه",
+        "field": "بيانات الكارت",
+        "fill": "نفس الكارت",
+        "fill_on": "تاني",
+        "button": "ادفع 450 جنيه",
+        "click_on": "وادفع",
+        "busy": "بيدفع",
+        "done": "تم الدفع",
+        "done_on": "الكارت",
+        "outcome": "neutral"
       }
     },
     {
-      "narration": "دورك! خصم الكوبون يشتغل مرتين على نفس الطلب. وش الـ Severity برأيك؟ تبي تسوي شغل الـ QA بيدك؟ سجّل في قائمة الانتظار.",
+      "narration": "الفلوس اتخصمت؟ طب فين رقم الطلب؟ صوّر الشاشة حالاً!",
+      "say": "الفِلوس اتخَصَمِت؟ طَب فين رَأَم الطَلَب؟ صَوَّر الشاشة حالاً!",
+      "tone": "serious",
       "visual": {
-        "type": "challenge",
-        "scenario": "خصم الكوبون يشتغل مرتين على نفس الطلب",
-        "question": "وش الـ Severity برأيك؟"
+        "type": "phone",
+        "notice": "اتخصم 450 جنيه",
+        "notice_sub": "البنك · دلوقتي",
+        "notice_on": "اتخصمت",
+        "app_title": "طلباتي",
+        "field": "رقم الطلب",
+        "missing": "مفيش!",
+        "missing_on": "رقم",
+        "shot_on": "صوّر"
+      }
+    },
+    {
+      "narration": "افتح الـ Jira. اكتب الخطوات، والـ Expected، والـ Actual. حط الصورة، ودوس Reopen.",
+      "say": "افتَح الـ Jira. اِكتِب الخَطَوات، والـ Expected، والـ Actual. حُطّ الصورة، ودوس Reopen.",
+      "tone": "serious",
+      "visual": {
+        "type": "report",
+        "id": "QA-482",
+        "title": "الدفع بيتم والطلب مش بيتسجّل",
+        "status_before": "Closed",
+        "status_after": "Reopened",
+        "steps": [
+          "افتح صفحة الدفع",
+          "ادفع 450 بنفس الكارت",
+          "دوّر على رقم الطلب"
+        ],
+        "steps_on": "الخطوات",
+        "expected": "يظهر رقم الطلب",
+        "expected_on": "Expected",
+        "actual": "الفلوس اتخصمت بس",
+        "actual_on": "Actual",
+        "proof_label": "رقم الطلب",
+        "proof_text": "مفيش!",
+        "proof_on": "الصورة",
+        "button": "Reopen",
+        "button_on": "Reopen",
+        "stamp": "REOPENED"
+      }
+    },
+    {
+      "narration": "كده إنت بتتكلم بالدليل، مش بالصوت العالي.",
+      "say": "كِدَه إنتَ بتِتكَلِّم بالدَليل، مِش بالصوت العالي.",
+      "tone": "serious",
+      "visual": {
+        "type": "proof",
+        "cards": [
+          {
+            "title": "الخطوات",
+            "text": "1 2 3"
+          },
+          {
+            "title": "Expected",
+            "text": "رقم طلب"
+          },
+          {
+            "title": "الصورة",
+            "text": "مفيش!",
+            "bad": true
+          }
+        ],
+        "from": "Developer",
+        "from_tag": "DEV",
+        "reply": "معاك حق، بصلّحها حالاً",
+        "reply_on": "بالدليل",
+        "loud_on": "بالصوت",
+        "badge": "Fixed",
+        "badge_fixed": true,
+        "badge_on": "العالي"
+      }
+    },
+    {
+      "narration": "عايز تعملها بإيدك؟ سجّل في قايمة الانتظار.",
+      "say": "عايِز تِعمِلها بإيدَك؟ سَجِّل في أَيمِة الانتِظار.",
+      "tone": "happy",
+      "visual": {
+        "type": "waitlist",
+        "question": "عايز تعملها بإيدك؟",
+        "list_on": "سجّل"
       }
     }
   ],
   "captions": {
-    "youtube": "العميل دفع والطلب ما وصل؟ كذا تكتب Bug Report يفهمه المطوّر\nسجّل في قائمة الانتظار: https://ramez-qa-waitlist.netlify.app/?src=yt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
-    "instagram": "العميل دفع والطلب ما وصل؟ وش تسوي أول شيء؟\nاكتب كلمة QA في التعليقات وأرسل لك رابط قائمة الانتظار على طول\nصوت الفيديو مولّد بالذكاء الاصطناعي",
-    "tiktok": "العميل دفع والطلب ما وصل؟\nسجّل في قائمة الانتظار: https://ramez-qa-waitlist.netlify.app/?src=tt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
-    "facebook": "العميل دفع والطلب ما وصل؟\nاكتب كلمة QA في التعليقات وأرسل لك رابط قائمة الانتظار على طول\nصوت الفيديو مولّد بالذكاء الاصطناعي"
+    "youtube": "الـ Developer قفل الـ Bug وكاتب Works on my machine؟ ترد عليه بالدليل.\nسجّل في قايمة الانتظار: https://ramez-qa-waitlist.netlify.app/?src=yt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "instagram": "الـ Developer قفل الـ Bug وكاتب Works on my machine؟ ترد عليه بالدليل.\nاكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "tiktok": "الـ Developer قفل الـ Bug وكاتب Works on my machine؟ ترد عليه بالدليل.\nسجّل في قايمة الانتظار: https://ramez-qa-waitlist.netlify.app/?src=tt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "facebook": "الـ Developer قفل الـ Bug وكاتب Works on my machine؟ ترد عليه بالدليل.\nاكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار\nصوت الفيديو مولّد بالذكاء الاصطناعي"
   }
 }

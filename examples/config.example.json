@@ -2,31 +2,31 @@
   "tts": {
     "provider": "munsit",
     "model_id": "faseeh-v1-preview",
-    "voice_id": "ar-najdi-male-10",
-    "stability": 0.32,
-    "speed": 1.1,
-    "sample_rate": 48000
+    "voice_id": "jEF6Tjsxg3rJhJijqItKNNey",
+    "stability": 0.35,
+    "speed": 1.2,
+    "sample_rate": 48000,
+    "takes": 4,
+    "good_match": 0.97,
+    "min_match": 0.88
   },
   "fps": 30,
-  "words_min": 60,
-  "words_max": 82,
-  "hook_max_words": 6,
-  "sentence_max_words": 15,
-  "latin_tokens_per_sentence_max": 4,
-  "questions_min": 2,
-  "exclamations_min": 1,
-  "beats_min": 5,
-  "beats_max": 7,
-  "ui_scenes_min": 2,
+  "words_min": 56,
+  "words_max": 74,
+  "hook_max_words": 7,
+  "sentence_max_words": 12,
+  "latin_tokens_per_sentence_max": 5,
+  "questions_min": 1,
   "duration_min_s": 25,
   "duration_max_s": 45,
   "max_bytes": 47185920,
   "lufs_target": -14,
   "lufs_tolerance": 1,
   "end_card": {
-    "line1": "سجّل في قائمة الانتظار للدفعة القادمة",
+    "line1": "سجّل اسمك في الدفعة الجاية",
     "line2": "ramez-qa-waitlist.netlify.app",
-    "seconds": 3.2
+    "seconds": 2.7,
+    "question": "عايز تتعلمها خطوة بخطوة؟"
   },
   "ai_label": "صوت AI",
   "ai_disclosure_caption": "صوت الفيديو مولّد بالذكاء الاصطناعي",
@@ -49,22 +49,30 @@
     "ورشة"
   ],
   "dialect_banned_words": [
-    "إزاي",
-    "ازاي",
-    "عايز",
-    "عايزة",
-    "عاوز",
-    "مش",
-    "ده",
-    "دي",
-    "كده",
-    "دلوقتي",
-    "بتاع",
-    "خالص",
-    "أوي",
-    "اوي",
-    "إمتى",
-    "فين"
+    "وش",
+    "ايش",
+    "إيش",
+    "ليش",
+    "الحين",
+    "تبي",
+    "أبغى",
+    "ابغى",
+    "يبغى",
+    "مو",
+    "هذا",
+    "هذي",
+    "هذه",
+    "كذا",
+    "مرة",
+    "حقك",
+    "تسوي",
+    "سوي",
+    "زين",
+    "وين",
+    "ماذا",
+    "لماذا",
+    "سوف",
+    "يجب"
   ],
   "caption_rules": {
     "youtube": {
@@ -74,7 +82,7 @@
     },
     "instagram": {
       "must_contain": [
-        "اكتب كلمة QA في التعليقات وأرسل لك رابط قائمة الانتظار على طول"
+        "اكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار"
       ]
     },
     "tiktok": {
@@ -84,49 +92,36 @@
     },
     "facebook": {
       "must_contain": [
-        "اكتب كلمة QA في التعليقات وأرسل لك رابط قائمة الانتظار على طول"
+        "اكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار"
       ]
     }
   },
   "cta_variants": [
     {
       "id": "cta1",
-      "text": "إذا تبي تبدأ صح، سجّل في قائمة الانتظار للدفعة الجاية."
+      "text": "عايز تعملها بإيدك؟ سجّل في قايمة الانتظار."
     },
     {
       "id": "cta2",
-      "text": "سجّل في قائمة الانتظار ونبلغك أول ما تفتح الدفعة الجاية."
+      "text": "عايز تتعلم الشغل ده صح؟ سجّل في قايمة الانتظار."
     },
     {
       "id": "cta3",
-      "text": "تبي تتعلم هذا معي خطوة بخطوة؟ سجّل في قائمة الانتظار."
+      "text": "عايز تشتغلها بنفسك؟ سجّل في قايمة الانتظار."
     },
     {
       "id": "cta4",
-      "text": "تبي تسوي شغل الـ QA بيدك؟ سجّل في قائمة الانتظار."
+      "text": "جاهز تجرّب بنفسك؟ سجّل في قايمة الانتظار."
     },
     {
       "id": "cta5",
-      "text": "الخطوة الجاية إنك تسجّل في قائمة الانتظار."
+      "text": "عايز تبدأ من الصفر؟ سجّل في قايمة الانتظار."
     },
     {
       "id": "cta6",
-      "text": "إذا عجبك الكلام، سجّل في قائمة الانتظار للدفعة القادمة."
+      "text": "عايز تفهم الشغل على أصوله؟ سجّل في قايمة الانتظار."
     }
   ],
-  "inspect": {
-    "sample_seconds": [
-      1,
-      8,
-      15,
-      22,
-      30,
-      38
-    ],
-    "margin_luma_max": 120,
-    "motion_window_s": 3,
-    "motion_threshold": 0.15
-  },
   "hook_banned_starts": [
     "وش يعني",
     "ايش يعني",
@@ -160,5 +155,28 @@
   ],
   "caption_banned_terms": [
     "ورشة"
-  ]
+  ],
+  "hook_words_min": 7,
+  "hook_words_max": 12,
+  "exclamations_min": 1,
+  "beats_min": 5,
+  "beats_max": 7,
+  "demo_scenes_min": 2,
+  "beat_min_s": 1.6,
+  "beat_max_s": 6.5,
+  "lead_s": 0.1,
+  "pause_hook_s": 0.3,
+  "pause_beat_s": 0.12,
+  "faceless_min_s": 24.5,
+  "faceless_max_s": 32,
+  "inspect": {
+    "margin_luma_max": 150,
+    "max_gap_s": 2.6,
+    "static_min": 0.2,
+    "opening": {
+      "first_frame_bright_min": 0.03,
+      "moving_steps_min": 8,
+      "hit_min": 5
+    }
+  }
 }

@@ -5,6 +5,7 @@ import { Video, VideoProps, totalFrames } from "./Video";
 const placeholder: VideoProps = {
   beats: [],
   endCard: { durationInFrames: 96, line1: "", line2: "" },
+  audio: "",
   aiLabel: "",
 };
 

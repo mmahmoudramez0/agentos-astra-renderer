@@ -1,0 +1,134 @@
+{
+  "pillar": "faceless",
+  "topic": "نسخة جديدة وصلتك قبل الـ Release بساعة: ابدأ بـ Smoke Test",
+  "hook": "باقي ساعة على الـ Release.",
+  "previous_cta_variant_id": "cta1",
+  "cta_variant_id": "cta3",
+  "youtube_title": "باقي ساعة على الـ Release وقالولك وافق؟ اعمل كده #QA #Shorts",
+  "beats": [
+    {
+      "narration": "باقي ساعة على الـ Release. لو وافقت من غير ما تبص، هتندم!",
+      "say": "باقي ساعة عَلى الـ Release. لَو وافِئت مِن غير ما تبُصّ، هَتِندَم!",
+      "tone": "angry",
+      "visual": {
+        "type": "hook",
+        "object": "release",
+        "line1_small": "باقي ساعة",
+        "line1_big": "على الـ Release!",
+        "line2_small": "وافقت من غير ما تبص؟",
+        "line2_hot": "هتندم!",
+        "turn_on": "وافقت",
+        "hit_on": "هتندم",
+        "title": "الـ Release بعد",
+        "timer": "59:59",
+        "before_label": "مين هيوافق",
+        "before_text": "QA",
+        "after_label": "لو وقعت",
+        "after_text": "هيسألوك إنت"
+      }
+    },
+    {
+      "narration": "المدير كاتبلك: وافق بسرعة. لو الـ Login واقع، العملاء كلهم برّه!",
+      "say": "المُدير كاتِبلَك: وافِئ بِسُرعة. لَو الـ Login واقِع، العُمَلا كُلُّهُم بَرّه!",
+      "visual": {
+        "type": "chat",
+        "from": "Manager",
+        "from_tag": "PM",
+        "text": "وافق بسرعة، مفيش وقت",
+        "text_on": "وافق",
+        "extras": [
+          {
+            "kind": "note",
+            "text": "الـ Login واقع",
+            "bad": true,
+            "on": "Login"
+          },
+          {
+            "kind": "lost",
+            "item": "العملاء",
+            "text": "كلهم برّه",
+            "on": "كلهم"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "متختبرش كل حاجة. اختار تلات حاجات بس: Login، وبحث، ودفع.",
+      "say": "مَتِختِبِرش كُلّ حاجة. اختار تَلات حاجات بَسّ: Login، وبَحث، ودَفع.",
+      "visual": {
+        "type": "steps",
+        "title": "الـ Smoke Test",
+        "items": [
+          {
+            "text": "Login",
+            "on": "Login"
+          },
+          {
+            "text": "بحث عن منتج",
+            "on": "وبحث"
+          },
+          {
+            "text": "دفع طلب واحد",
+            "on": "ودفع"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "ادخل بحساب عادي. دوس Login، واستنى. الصفحة علّقت!",
+      "say": "اُدخُل بِحِساب عادي. دوس Login، واستَنّى. الصَفحة عَلَّأِت!",
+      "visual": {
+        "type": "site",
+        "url": "staging.shop.test/login",
+        "icon": "lock",
+        "item": "صفحة الـ Login",
+        "item_sub": "نسخة جديدة",
+        "field": "الحساب",
+        "fill": "user@shop.test",
+        "fill_on": "بحساب",
+        "button": "Login",
+        "click_on": "دوس",
+        "busy": "بيحمّل",
+        "done": "الصفحة علّقت!",
+        "done_on": "علّقت",
+        "outcome": "bug"
+      }
+    },
+    {
+      "narration": "وافقت؟ العملاء بيشتكوا. وقّفت؟ الـ Bug اتصلح قبل ما ينزل.",
+      "say": "وافِئت؟ العُمَلا بيِشتِكوا. وَأَّفت؟ الـ Bug اتصَلَّح أَبل ما يِنزِل.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "وافقت",
+          "text": "العملاء بيشتكوا",
+          "bad": true,
+          "on": "وافقت"
+        },
+        "right": {
+          "title": "وقّفت",
+          "text": "الـ Bug اتصلح قبل ما ينزل",
+          "on": "وقّفت"
+        },
+        "verdict": "خمس دقايق أنقذوك",
+        "verdict_on": "ينزل"
+      }
+    },
+    {
+      "narration": "عايز تشتغلها بنفسك؟ سجّل في قايمة الانتظار.",
+      "say": "عايِز تِشتَغَلها بِنَفسَك؟ سَجِّل في أَيمِة الانتِظار.",
+      "tone": "happy",
+      "visual": {
+        "type": "waitlist",
+        "question": "عايز تشتغلها بنفسك؟",
+        "list_on": "سجّل"
+      }
+    }
+  ],
+  "captions": {
+    "youtube": "باقي ساعة على الـ Release وقالولك وافق؟ ابدأ بـ Smoke Test.\nسجّل في قايمة الانتظار: https://ramez-qa-waitlist.netlify.app/?src=yt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "instagram": "باقي ساعة على الـ Release وقالولك وافق؟ ابدأ بـ Smoke Test.\nاكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "tiktok": "باقي ساعة على الـ Release وقالولك وافق؟ ابدأ بـ Smoke Test.\nسجّل في قايمة الانتظار: https://ramez-qa-waitlist.netlify.app/?src=tt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "facebook": "باقي ساعة على الـ Release وقالولك وافق؟ ابدأ بـ Smoke Test.\nاكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار\nصوت الفيديو مولّد بالذكاء الاصطناعي"
+  }
+}

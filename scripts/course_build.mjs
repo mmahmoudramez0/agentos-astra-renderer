@@ -2,12 +2,14 @@
 // Uses Ramez's real recorded voice: fetches the clip's words and signed audio URLs from the agentos-course
 // Edge Function, validates work/storyboard.json, cuts the audio on word boundaries, shortens long pauses
 // (keeps 0.18 s after the last word of a phrase so final Arabic consonants are not clipped), and writes
-// public/work/course.wav and work/props.json for Remotion. No TTS, no AI voice label.
+// public/work/voice.wav, public/work/mix.wav (voice + sound design) and work/props.json for Remotion. No TTS, no AI voice label.
 // Usage: node scripts/course_build.mjs           (live; needs work/wake.txt, work/config.json, work/course_config.json)
 //        node scripts/course_build.mjs --local   (test; reads work/local_ingest.json from course_ingest.mjs --local)
 // Exit 0 = OK, 2 = storyboard invalid (fix and rerun), 1 = other error.
 import fs from "node:fs";
 import { ffmpegStderr, hookProblem } from "./lib.mjs";
+import { validateVisual, validateScenes } from "./scenes.mjs";
+import { mix } from "./sfx.mjs";
 
 const LOCAL = process.argv.includes("--local");
 const cfg = JSON.parse(fs.readFileSync("work/config.json", "utf8"));
@@ -32,18 +34,6 @@ const edge = async (action, extra = {}) => {
 const wordsOf = (t) => String(t || "").trim().split(/\s+/).filter(Boolean);
 const errors = [];
 const need = (cond, msg) => { if (!cond) errors.push(msg); };
-const short = (val, maxWords, maxChars, label) => {
-  need(typeof val === "string" && val.trim().length > 0, `${label} is required`);
-  if (typeof val === "string") {
-    need(wordsOf(val).length <= maxWords, `${label} must be at most ${maxWords} words`);
-    need(val.length <= maxChars, `${label} must be at most ${maxChars} characters`);
-  }
-};
-const outcome = (v, label) => need(v === "bug" || v === "fix", `${label}.outcome must be "bug" or "fix"`);
-const secs = (v, label) => need(typeof v === "number" && v >= 0.1 && v <= 30, `${label} must be a number from 0.1 to 30`);
-const UI = ["login", "cart", "load_time", "rbac", "bug_report"];
-const TYPES = ["hook", ...UI, "steps", "term", "challenge"];
-
 // English word display: "bug" → "Bug", "qa" → "QA" (Munsit returns English terms in lower case).
 const displayWord = (w) => w.replace(/[A-Za-z][A-Za-z']*/g, (m) => {
   const k = m.toLowerCase();
@@ -59,33 +49,11 @@ try {
   need(typeof sb.clip_start_s === "number" && typeof sb.clip_end_s === "number" && sb.clip_end_s > sb.clip_start_s, "clip_start_s and clip_end_s are required numbers");
   const beats = Array.isArray(sb.beats) ? sb.beats : [];
   need(beats.length >= cc.beats_min && beats.length <= cc.beats_max, `beats must be ${cc.beats_min}-${cc.beats_max}`);
-  need(beats[0] && beats[0].visual && beats[0].visual.type === "hook", "beat 1 must be a hook scene");
-  { const p = hookProblem(beats[0]?.visual?.text, cfg.hook_banned_starts); if (p) errors.push(`beat 1 (hook) text: ${p}`); }
-  need(beats.filter((b) => b.visual && UI.includes(b.visual.type)).length >= cc.ui_scenes_min, `use at least ${cc.ui_scenes_min} UI demo scene (${UI.join(", ")})`);
-  for (let i = 1; i < beats.length; i++) if (beats[i].visual && beats[i - 1].visual && beats[i].visual.type === beats[i - 1].visual.type) errors.push(`beats ${i} and ${i + 1} use the same scene type`);
+  validateScenes(beats, need, { demoMin: cc.ui_scenes_min });
+  { const p = hookProblem(`${beats[0]?.visual?.line1_small || ""} ${beats[0]?.visual?.line1_big || ""}`, cfg.hook_banned_starts); if (p) errors.push(`beat 1 (hook) line1: ${p}`); }
   beats.forEach((b, i) => {
-    const v = b.visual || {};
-    const L = `beat ${i + 1} (${v.type})`;
     need(Number.isInteger(b.start_word), `beat ${i + 1}: start_word must be an integer word index`);
-    need(TYPES.includes(v.type), `beat ${i + 1}: visual.type must be one of ${TYPES.join(", ")}`);
-    if (v.type === "hook") { short(v.text, 10, 48, `${L} text`); need(typeof v.emphasis === "string" && wordsOf(v.text).some((w) => w.includes(v.emphasis)), `${L} emphasis must be a word from text`); }
-    if (v.type === "login") { short(v.expected, 6, 28, `${L} expected`); short(v.actual, 6, 28, `${L} actual`); outcome(v.outcome, L); }
-    if (v.type === "cart") { short(v.product, 4, 22, `${L} product`); short(v.price, 3, 14, `${L} price`); short(v.note, 6, 30, `${L} note`); outcome(v.outcome, L); }
-    if (v.type === "load_time") {
-      short(v.label_a, 4, 20, `${L} label_a`); short(v.label_b, 4, 20, `${L} label_b`); short(v.verdict, 6, 30, `${L} verdict`);
-      secs(v.seconds_a, `${L} seconds_a`); secs(v.seconds_b, `${L} seconds_b`); secs(v.threshold, `${L} threshold`); outcome(v.outcome, L);
-    }
-    if (v.type === "rbac") { short(v.action, 3, 18, `${L} action`); short(v.verdict, 6, 30, `${L} verdict`); outcome(v.outcome, L); }
-    if (v.type === "bug_report") {
-      short(v.title, 7, 34, `${L} title`);
-      need(Array.isArray(v.steps) && v.steps.length >= 2 && v.steps.length <= 3, `${L} steps must have 2-3 items`);
-      (v.steps || []).forEach((s, j) => short(s, 6, 30, `${L} step ${j + 1}`));
-      short(v.expected, 6, 30, `${L} expected`); short(v.actual, 6, 30, `${L} actual`);
-      need(["Critical", "High", "Medium", "Low"].includes(v.severity), `${L} severity must be Critical, High, Medium or Low`);
-    }
-    if (v.type === "steps") { need(Array.isArray(v.items) && v.items.length >= 2 && v.items.length <= 3, `${L} items must have 2-3 entries`); (v.items || []).forEach((s, j) => short(s, 5, 26, `${L} item ${j + 1}`)); }
-    if (v.type === "term") { need(typeof v.term === "string" && /^[A-Za-z][A-Za-z ]{1,20}$/.test(v.term), `${L} term must be an English QA term`); short(v.explain, 8, 40, `${L} explain`); }
-    if (v.type === "challenge") { short(v.scenario, 14, 80, `${L} scenario`); short(v.question, 10, 50, `${L} question`); }
+    need(b.visual && b.visual.type !== "waitlist", `beat ${i + 1}: the waitlist scene is added automatically after the clip; do not write it`);
   });
   need(typeof sb.youtube_title === "string" && sb.youtube_title.length > 0 && sb.youtube_title.length <= 90, "youtube_title required, at most 90 characters");
   for (const [platform, rule] of Object.entries(cfg.caption_rules)) {
@@ -183,7 +151,7 @@ try {
   const parts = runs.map((r, k) => `[0:a]atrim=start=${(r.a - base).toFixed(3)}:end=${(r.b - base).toFixed(3)},asetpts=PTS-STARTPTS[p${k}]`);
   const graph = `${parts.join(";")};${runs.map((_, k) => `[p${k}]`).join("")}concat=n=${runs.length}:v=0:a=1,${cc.audio_filter}[out]`;
   fs.mkdirSync("public/work", { recursive: true });
-  ffmpegStderr(["-hide_banner", "-y", "-i", "work/course/joined.wav", "-filter_complex", graph, "-map", "[out]", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", "public/work/course.wav"]);
+  ffmpegStderr(["-hide_banner", "-y", "-i", "work/course/joined.wav", "-filter_complex", graph, "-map", "[out]", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", "public/work/voice.wav"]);
 
   // 5. Beats: each beat runs from its start_word to the next beat's start_word (the last beat to the end of speech).
   const beatStartS = beats.map((b, i) => (i === 0 ? 0 : timed[firstOf(b.start_word)].s));
@@ -197,6 +165,7 @@ try {
     }));
     return { visual: b.visual, durationInFrames: to - from, audio: "", words: ws };
   });
+  outBeats.forEach((b, i) => validateVisual(b.visual, `beat ${i + 1} (${b.visual.type}):`, b.words.map((w) => w.text), need));
   outBeats.forEach((b, i) => {
     const s = b.durationInFrames / FPS;
     if (s < cc.beat_min_s || s > cc.beat_max_s) errors.push(`beat ${i + 1} lasts ${s.toFixed(1)} s; must be ${cc.beat_min_s}-${cc.beat_max_s} s (move start_word)`);
@@ -207,10 +176,11 @@ try {
   if (seconds < cfg.duration_min_s || seconds > cfg.duration_max_s) errors.push(`video would be ${seconds.toFixed(1)} s; must be ${cfg.duration_min_s}-${cfg.duration_max_s} s. Move clip_start_s/clip_end_s to other sentence boundaries.`);
   if (errors.length) out({ ok: false, seconds, errors }, 2);
 
-  const props = { beats: outBeats, endCard: { durationInFrames: endFrames, line1: cfg.end_card.line1, line2: cfg.end_card.line2 }, aiLabel: "", audio: "work/course.wav", headerLabel: cc.header_label };
+  const props = { beats: outBeats, endCard: { durationInFrames: endFrames, line1: cfg.end_card.line1, line2: cfg.end_card.line2, question: cfg.end_card.question }, aiLabel: "", audio: "work/mix.wav", headerLabel: cc.header_label };
   fs.writeFileSync("work/props.json", JSON.stringify(props));
   fs.writeFileSync("work/clip_words.json", JSON.stringify(timed.map((w) => ({ i: w.src, w: w.text, s: Number(w.s.toFixed(2)) }))));
-  out({ ok: true, seconds, frames: total, words: timed.length, pauses_shortened: runs.length - 1, errors: [] }, 0);
+  const sound = await mix("public/work/voice.wav", "public/work/mix.wav");
+  out({ ok: true, seconds, sound, frames: total, words: timed.length, pauses_shortened: runs.length - 1, errors: [] }, 0);
 } catch (e) {
   out({ ok: false, errors: [String(e.message || e)] }, 1);
 }
