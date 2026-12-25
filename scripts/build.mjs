@@ -4,7 +4,7 @@
 // Usage: node scripts/build.mjs        (live, needs MUNSIT_API_KEY)
 //        node scripts/build.mjs --dry  (offline test: tone audio, even word timing)
 import fs from "node:fs";
-import { runFfmpeg } from "./lib.mjs";
+import { runFfmpeg, hookProblem } from "./lib.mjs";
 
 const DRY = process.argv.includes("--dry");
 const cfg = JSON.parse(fs.readFileSync("work/config.json", "utf8"));
@@ -44,6 +44,10 @@ const wc = words(allNarration).length;
 need(wc >= cfg.words_min && wc <= cfg.words_max, `narration has ${wc} words; must be ${cfg.words_min}-${cfg.words_max}`);
 need(typeof sb.hook === "string" && words(sb.hook).length <= cfg.hook_max_words, `hook must be at most ${cfg.hook_max_words} words`);
 need(beats.length > 0 && typeof sb.hook === "string" && (beats[0].narration || "").trim().startsWith(sb.hook.trim()), "beat 1 narration must start with the hook");
+for (const [label, text] of [["hook", sb.hook], ["beat 1 (hook) text", beats[0]?.visual?.text]]) {
+  const p = hookProblem(text, cfg.hook_banned_starts);
+  if (p) errors.push(`${label}: ${p}`);
+}
 need(!/[0-9\u0660-\u0669]/.test(allNarration), "narration must write numbers as spoken words, no digits");
 need(!/[\[\]<>]/.test(allNarration), "narration must not contain [ ] < > characters");
 for (const s of sentences(allNarration)) {
@@ -102,6 +106,7 @@ for (const [platform, rule] of Object.entries(cfg.caption_rules)) {
   if (typeof cap === "string") {
     need(cap.includes(cfg.ai_disclosure_caption), `captions.${platform} must include the AI disclosure line`);
     for (const m of rule.must_contain) need(cap.includes(m), `captions.${platform} must contain: ${m}`);
+    for (const w of cfg.caption_banned_terms || []) need(!cap.includes(w), `captions.${platform} must not mention: ${w}`);
   }
 }
 const everything = [allNarration, sb.youtube_title || "", ...Object.values(sb.captions || {}), ...beats.map((b) => JSON.stringify(b.visual || {}))].join(" \n ");

@@ -7,7 +7,7 @@
 //        node scripts/course_build.mjs --local   (test; reads work/local_ingest.json from course_ingest.mjs --local)
 // Exit 0 = OK, 2 = storyboard invalid (fix and rerun), 1 = other error.
 import fs from "node:fs";
-import { ffmpegStderr } from "./lib.mjs";
+import { ffmpegStderr, hookProblem } from "./lib.mjs";
 
 const LOCAL = process.argv.includes("--local");
 const cfg = JSON.parse(fs.readFileSync("work/config.json", "utf8"));
@@ -60,6 +60,7 @@ try {
   const beats = Array.isArray(sb.beats) ? sb.beats : [];
   need(beats.length >= cc.beats_min && beats.length <= cc.beats_max, `beats must be ${cc.beats_min}-${cc.beats_max}`);
   need(beats[0] && beats[0].visual && beats[0].visual.type === "hook", "beat 1 must be a hook scene");
+  { const p = hookProblem(beats[0]?.visual?.text, cfg.hook_banned_starts); if (p) errors.push(`beat 1 (hook) text: ${p}`); }
   need(beats.filter((b) => b.visual && UI.includes(b.visual.type)).length >= cc.ui_scenes_min, `use at least ${cc.ui_scenes_min} UI demo scene (${UI.join(", ")})`);
   for (let i = 1; i < beats.length; i++) if (beats[i].visual && beats[i - 1].visual && beats[i].visual.type === beats[i - 1].visual.type) errors.push(`beats ${i} and ${i + 1} use the same scene type`);
   beats.forEach((b, i) => {
@@ -93,6 +94,7 @@ try {
     if (typeof cap === "string") {
       need(!cap.includes(cfg.ai_disclosure_caption), `captions.${platform} must NOT include the AI disclosure line (course clips use Ramez's real voice)`);
       for (const m of rule.must_contain) need(cap.includes(m), `captions.${platform} must contain: ${m}`);
+      for (const w of cfg.caption_banned_terms || []) need(!cap.includes(w), `captions.${platform} must not mention: ${w}`);
     }
   }
   const visText = [sb.youtube_title || "", ...Object.values(sb.captions || {}), ...beats.map((b) => JSON.stringify(b.visual || {}))].join(" \n ");

@@ -21,3 +21,14 @@ export const lastJson = (text) => {
   if (start < 0 || end < start) throw new Error("no JSON block in ffmpeg output");
   return JSON.parse(text.slice(start, end + 1));
 };
+
+// Positioning rule: a video never opens with a definition, a comparison title or a greeting.
+// starts = config.hook_banned_starts. Returns an error text, or null when the opening is fine.
+export const hookProblem = (text, starts = []) => {
+  const norm = (t) => String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/[؟?!.،,:"“”]/g, " ").replace(/\s+/g, " ").trim();
+  const t = norm(text);
+  const hit = starts.find((s) => { const n = norm(s); return t === n || t.startsWith(n + " "); });
+  if (hit) return `the opening must be a real work situation or bug, not a definition or an introduction (starts with "${hit}")`;
+  if (/^(ال ?)?[A-Za-z][A-Za-z ]*\s(هو|هي|يعني|معناه|معناها|عباره عن)(\s|$)/.test(t)) return "the opening must be a real work situation or bug, not the definition of a term";
+  return null;
+};
