@@ -25,12 +25,12 @@
   "lufs_tolerance": 1,
   "end_card": {
     "line1": "سجّل في قائمة الانتظار للدفعة القادمة",
-    "line2": "ramez-qa-workshop.netlify.app",
+    "line2": "ramez-qa-waitlist.netlify.app",
     "seconds": 3.2
   },
   "ai_label": "صوت AI",
   "ai_disclosure_caption": "صوت الفيديو مولّد بالذكاء الاصطناعي",
-  "allowed_url_prefix": "https://ramez-qa-workshop.netlify.app/?src=",
+  "allowed_url_prefix": "https://ramez-qa-waitlist.netlify.app/?src=",
   "banned_terms": [
     "API",
     "HTTP",
@@ -69,7 +69,7 @@
   "caption_rules": {
     "youtube": {
       "must_contain": [
-        "https://ramez-qa-workshop.netlify.app/?src=yt"
+        "https://ramez-qa-waitlist.netlify.app/?src=yt"
       ]
     },
     "instagram": {
@@ -79,7 +79,7 @@
     },
     "tiktok": {
       "must_contain": [
-        "https://ramez-qa-workshop.netlify.app/?src=tt"
+        "https://ramez-qa-waitlist.netlify.app/?src=tt"
       ]
     },
     "facebook": {
