@@ -1,10 +1,12 @@
 // Validates work/storyboard.json against work/config.json, voices it with Munsit in one continuous take (Egyptian script,
 // phonetic spelling, emotion tags, word timestamps), listens back to every take with Munsit speech-to-text and keeps the
 // one that is spoken most accurately, tightens the pauses, mixes the sound design and writes work/props.json for Remotion.
-// Exit 0 = OK, 2 = storyboard invalid or a word is not spoken correctly (fix and rerun), 1 = TTS or other error.
+// Exit 0 = OK, 2 = storyboard invalid or a word is not spoken correctly (fix and rerun), 1 = TTS or other error,
+// 3 = no voice credits: the Munsit balance is empty or this task used its voice requests (never retry by itself).
 // Usage: node scripts/build.mjs        (live, needs MUNSIT_API_KEY)
 //        node scripts/build.mjs --dry  (offline test: tone audio, even word timing)
 import fs from "node:fs";
+import crypto from "node:crypto";
 import { runFfmpeg, hookProblem } from "./lib.mjs";
 import { validateVisual, validateScenes, validateEscalation, PHASES, wordsOf, norm } from "./scenes.mjs";
 import { mix } from "./sfx.mjs";
@@ -144,10 +146,19 @@ const missed = (heard) => {
 };
 const checked = beats.flatMap((b) => words(b.narration)).filter((w) => !/[A-Za-z]/.test(w) && norm(w).length >= 3).length;
 
-const post = async (path, init) => {
+// Credit guard. Every paid voice request of this task is counted in work/voice_budget.json, over all runs of this script.
+class NoCredits extends Error {}
+const BUDGET = "work/voice_budget.json", MAX_REQ = cfg.tts.max_requests_per_task ?? 6;
+const used = () => (fs.existsSync(BUDGET) ? JSON.parse(fs.readFileSync(BUDGET, "utf8")).used : 0);
+const count = () => fs.writeFileSync(BUDGET, JSON.stringify({ used: used() + 1 }));
+
+const post = async (path, init, paid = false) => {
   for (let attempt = 1; attempt <= 4; attempt++) {
+    if (paid && used() >= MAX_REQ) throw new NoCredits(`voice_limit: this task used its ${MAX_REQ} voice requests`);
     const res = await fetch(`https://api.munsit.com/api/v1/${path}`, { method: "POST", ...init, headers: { "x-api-key": process.env.MUNSIT_API_KEY || "", ...(init.headers || {}) } });
-    if ((res.status === 429 || res.status >= 500) && attempt < 4) { await sleep(5000 * attempt); continue; }
+    if (res.status === 402) throw new NoCredits("munsit_credits_empty: top up Munsit, then approve this task");
+    if (paid && res.status !== 429) count();
+    if ((res.status === 429 || (res.status >= 500 && (!paid || attempt < 2))) && attempt < 4) { await sleep(5000 * attempt); continue; }
     if (!res.ok) throw new Error(`Munsit ${res.status}: ${(await res.text()).slice(0, 400)}`);
     return res;
   }
@@ -161,7 +172,7 @@ const speech = () => beats.map((b, i) => `${i === 0 || toneOf(i) !== toneOf(i - 
 
 const take = async () => {
   const t = cfg.tts, SR = t.sample_rate;
-  const res = await post(`text-to-speech/${t.model_id}/with-timestamps`, { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice_id: t.voice_id, text: speech(), stability: t.stability, speed: t.speed, sample_rate: SR }) });
+  const res = await post(`text-to-speech/${t.model_id}/with-timestamps`, { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice_id: t.voice_id, text: speech(), stability: t.stability, speed: t.speed, sample_rate: SR }) }, true);
   const pcm = [], timed = [];
   for (const line of (await res.text()).split("\n")) {
     if (!line.trim()) continue;
@@ -210,13 +221,23 @@ try {
     timed = beats.flatMap((b, bi) => { const r = words(b.narration).map((text) => { const s = x; x += 0.38; return { b: bi, text, s, e: x - 0.03 }; }); x += pauseAfter(bi); return r; });
     runFfmpeg(["-y", "-f", "lavfi", "-i", `sine=frequency=220:sample_rate=48000:duration=${x}`, "-af", "volume=-12dB", "-ac", "1", "-c:a", "pcm_s16le", "public/work/voice.wav"]);
   } else {
-    let best = null; const log = [];
-    for (let k = 0; k < cfg.tts.takes; k++) {
-      const t = await take(); log.push({ match: Number(t.match.toFixed(3)), seconds: Number(t.seconds.toFixed(1)), missed: t.miss.map((m) => m.word) });
+    // Same words, same voice settings: reuse the recorded take. A change to the visuals only costs no credits.
+    const key = crypto.createHash("sha256").update(JSON.stringify([speech(), beats.map((b) => b.narration), cfg.tts.voice_id, cfg.tts.model_id, cfg.tts.stability, cfg.tts.speed, cfg.tts.sample_rate])).digest("hex").slice(0, 16);
+    const file = `work/take_${key}`, reused = fs.existsSync(`${file}.json`);
+    let best = reused ? { ...JSON.parse(fs.readFileSync(`${file}.json`, "utf8")), raw: fs.readFileSync(`${file}.pcm`) } : null; const log = [];
+    // A take of the wrong length stays the wrong length: do not pay for a second one.
+    const added = cfg.lead_s + beats.slice(0, -1).reduce((x, _, i) => x + pauseAfter(i), 0) + cfg.end_card.seconds;
+    const fits = (t) => t.seconds + added > cfg.faceless_min_s - 1 && t.seconds + added < cfg.faceless_max_s + 1;
+    for (let k = 0; k < cfg.tts.takes && !reused; k++) {
+      if (best && used() >= MAX_REQ) break;
+      let t;
+      try { t = await take(); } catch (e) { if (best && e instanceof NoCredits) break; throw e; } // keep the take already paid for
+      log.push({ match: Number(t.match.toFixed(3)), seconds: Number(t.seconds.toFixed(1)), missed: t.miss.map((m) => m.word) });
       if (!best || t.match > best.match) best = t;
-      if (best.match >= cfg.tts.good_match) break;
+      if (best.match >= cfg.tts.good_match || !fits(t)) break;
     }
-    info = { takes: log, match: Number(best.match.toFixed(3)) };
+    if (!reused && best.match >= cfg.tts.min_match) { const { raw, ...rest } = best; fs.writeFileSync(`${file}.pcm`, raw); fs.writeFileSync(`${file}.json`, JSON.stringify(rest)); }
+    info = { takes: log, reused, voice_requests_left: MAX_REQ - used(), match: Number(best.match.toFixed(3)) };
     if (best.match < cfg.tts.min_match) { console.log(JSON.stringify({ ok: false, ...info, errors: best.miss.map((m) => `beat ${m.beat}: "${m.word}" is not spoken clearly; respell it in say (full tashkeel) or use another word`) }, null, 2)); process.exit(2); }
     timed = tighten(best);
   }
@@ -242,5 +263,5 @@ try {
   process.exit(bad.length ? 2 : 0);
 } catch (e) {
   console.log(JSON.stringify({ ok: false, errors: [String(e.message || e)] }));
-  process.exit(1);
+  process.exit(e instanceof NoCredits ? 3 : 1);
 }
