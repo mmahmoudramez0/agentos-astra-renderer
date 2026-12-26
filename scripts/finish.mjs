@@ -43,7 +43,8 @@ try {
     hashes.add(sha256);
     out[key] = { file, bytes, sha256, lufs, true_peak: Number(meas.input_tp) };
   }
-  if (seconds < cfg.duration_min_s || seconds > cfg.duration_max_s) errors.push(`duration ${seconds.toFixed(2)} s outside ${cfg.duration_min_s}-${cfg.duration_max_s} s`);
+  const lim = props.limits || { min_s: cfg.duration_min_s, max_s: cfg.duration_max_s };
+  if (seconds < lim.min_s || seconds > lim.max_s) errors.push(`duration ${seconds.toFixed(2)} s outside ${lim.min_s}-${lim.max_s} s`);
   const result = { ok: errors.length === 0, seconds, variants: out, errors };
   fs.writeFileSync("work/variants.json", JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));

@@ -1,0 +1,331 @@
+{
+  "pillar": "faceless",
+  "format": "escalation",
+  "topic": "الـ Developer قفل الـ Bug وكتب مش عارف أكرره: ترد عليه إزاي",
+  "hook": "الـ Bug بتاعك اترفض مرتين!",
+  "previous_cta_variant_id": "cta1",
+  "cta_variant_id": "cta3",
+  "youtube_title": "الـ Bug بتاعك اترفض مرتين؟ التالتة اعملها كده #QA #Shorts",
+  "beats": [
+    {
+      "phase": "hook",
+      "narration": "الـ Bug بتاعك اترفض مرتين! التالتة هتبقى فضيحة.",
+      "say": "الـ Bug بتاعَك اترَفَض مَرِّتين! التالتة هَتِبأَى فَضيحة.",
+      "tone": "angry",
+      "visual": {
+        "type": "hook",
+        "object": "ticket",
+        "line1_small": "الـ Bug بتاعك",
+        "line1_big": "اترفض مرتين!",
+        "line2_small": "التالتة",
+        "line2_hot": "هتبقى فضيحة!",
+        "turn_on": "التالتة",
+        "hit_on": "فضيحة",
+        "id": "QA-731",
+        "title": "الدفع مش شغّال",
+        "stamp": "REJECTED",
+        "before_label": "اترفض",
+        "before_text": "مرتين",
+        "after_label": "قدام الفريق كله",
+        "after_text": "المرة التالتة"
+      }
+    },
+    {
+      "phase": "attempt1",
+      "narration": "أول مرة كتبت: الدفع مش شغّال. سطر واحد، وبعتّه للـ Developer.",
+      "say": "أَوِّل مَرّة كَتَبت: الدَفع مِش شَغّال. سَطر واحِد، وبَعَتُّه لِلـ Developer.",
+      "tone": "serious",
+      "visual": {
+        "type": "chat",
+        "from": "QA",
+        "from_tag": "QA",
+        "text": "الدفع مش شغّال",
+        "text_on": "الدفع",
+        "extras": [
+          {
+            "kind": "note",
+            "text": "سطر واحد بس",
+            "bad": true,
+            "on": "سطر"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "attempt1",
+      "narration": "رد عليك في ثواني: عندي شغّال! لا خطوات، ولا صورة. واترفض.",
+      "say": "رَدّ عَليك في ثَواني: عَندي شَغّال! لا خَطَوات، ولا صورة. واترَفَض.",
+      "tone": "serious",
+      "visual": {
+        "type": "verdict",
+        "attempt": 1,
+        "result": "fail",
+        "id": "QA-731",
+        "title": "الدفع مش شغّال",
+        "lines": [
+          {
+            "text": "الخطوات",
+            "ok": false
+          },
+          {
+            "text": "الشرط",
+            "ok": false
+          },
+          {
+            "text": "الصورة",
+            "ok": false
+          }
+        ],
+        "from": "Developer",
+        "from_tag": "DEV",
+        "reply": "عندي شغّال!",
+        "reply_on": "عندي",
+        "stamp": "REJECTED",
+        "stamp_on": "واترفض"
+      }
+    },
+    {
+      "phase": "attempt2",
+      "narration": "تاني مرة اتعلّمت، وكتبت الخطوات بالتفصيل. افتح الصفحة، وادفع، والطلب مش بيظهر.",
+      "say": "تاني مَرّة اتعَلِّمت، وكَتَبت الخَطَوات بالتَفصيل. افتَح الصَفحة، وِادفَع، والطَلَب مِش بيِظهَر.",
+      "tone": "serious",
+      "visual": {
+        "type": "steps",
+        "title": "كتبت الخطوات",
+        "items": [
+          {
+            "text": "افتح الصفحة",
+            "on": "افتح"
+          },
+          {
+            "text": "ادفع 450 جنيه",
+            "on": "وادفع"
+          },
+          {
+            "text": "الطلب مش بيظهر",
+            "on": "والطلب",
+            "bad": true
+          }
+        ]
+      }
+    },
+    {
+      "phase": "attempt2",
+      "narration": "والعميل بيكتبلك: فلوسي راحت فين؟",
+      "say": "والعَميل بِيِكتِبلَك: فِلوسي راحِت فين؟",
+      "tone": "angry",
+      "visual": {
+        "type": "chat",
+        "from": "Client",
+        "from_tag": "CL",
+        "text": "فلوسي راحت فين؟!",
+        "text_on": "فلوسي",
+        "extras": [
+          {
+            "kind": "note",
+            "text": "450 جنيه راحوا",
+            "bad": true,
+            "on": "راحت"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "attempt2",
+      "narration": "والـ Developer رد: عملتها عشر مرات، وظهر عادي! اترفض تاني.",
+      "say": "والـ Developer رَدّ: عَمَلتَها عَشَر مَرّات، وظَهَر عادي! اترَفَض تاني.",
+      "tone": "serious",
+      "visual": {
+        "type": "verdict",
+        "attempt": 2,
+        "result": "fail",
+        "id": "QA-731",
+        "title": "الطلب مش بيظهر بعد الدفع",
+        "lines": [
+          {
+            "text": "الخطوات",
+            "ok": true
+          },
+          {
+            "text": "الشرط: بيحصل إمتى؟",
+            "ok": false
+          },
+          {
+            "text": "الصورة",
+            "ok": false
+          }
+        ],
+        "from": "Developer",
+        "from_tag": "DEV",
+        "reply": "عملتها 10 مرات، وظهر عادي",
+        "reply_on": "عملتها",
+        "stamp": "REJECTED",
+        "stamp_on": "اترفض"
+      }
+    },
+    {
+      "phase": "solution",
+      "tone": "serious",
+      "visual": {
+        "type": "site",
+        "url": "staging.shop.test/checkout",
+        "icon": "product",
+        "item": "سماعة لاسلكية",
+        "item_sub": "450 جنيه",
+        "field": "طريقة الدفع",
+        "fill": "المحفظة بدل الكارت",
+        "fill_on": "وغيّر",
+        "button": "ادفع 450 جنيه",
+        "click_on": "ودوس",
+        "busy": "بيدفع",
+        "done": "اتدفع",
+        "done_on": "ادفع",
+        "outcome": "neutral"
+      },
+      "narration": "بص بقى الشغل الصح. افتح نفس الصفحة، وغيّر طريقة الدفع بس، ودوس ادفع.",
+      "say": "بُصّ بَأَى الشُغل الصَحّ. افتَح نَفس الصَفحة، وغَيَّر طَريئة الدَفع بَسّ، ودوس اِدفَع."
+    },
+    {
+      "phase": "solution",
+      "narration": "دفعت بالكارت؟ الطلب ظهر. دفعت بالمحفظة؟ الطلب اختفى!",
+      "say": "دَفَعت بالكارت؟ الطَلَب ظَهَر. دَفَعت بالمَحفَظة؟ الطَلَب اختَفى!",
+      "tone": "serious",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "بالكارت",
+          "text": "الطلب ظهر",
+          "on": "بالكارت"
+        },
+        "right": {
+          "title": "بالمحفظة",
+          "text": "الطلب اختفى",
+          "bad": true,
+          "on": "بالمحفظة"
+        },
+        "verdict": "هو ده الشرط!",
+        "verdict_on": "اختفى"
+      }
+    },
+    {
+      "phase": "solution",
+      "narration": "الفلوس اتخصمت، ومفيش طلب. صوّر الشاشة حالاً!",
+      "say": "الفِلوس اتخَصَمِت، ومَفيش طَلَب. صَوَّر الشاشة حالاً!",
+      "tone": "serious",
+      "visual": {
+        "type": "phone",
+        "notice": "اتخصم 450 جنيه",
+        "notice_sub": "المحفظة · دلوقتي",
+        "notice_on": "اتخصمت",
+        "app_title": "طلباتي",
+        "field": "رقم الطلب",
+        "missing": "مفيش!",
+        "missing_on": "ومفيش",
+        "shot_on": "صوّر"
+      }
+    },
+    {
+      "phase": "solution",
+      "narration": "اكتب الخطوات بالمحفظة. الـ Expected يظهر، والـ Actual يختفي. حط الصورة، ودوس Submit.",
+      "say": "اِكتِب الخَطَوات بالمَحفَظة. الـ Expected يِظهَر، والـ Actual يِختِفي. حُطّ الصورة، ودوس Submit.",
+      "tone": "serious",
+      "visual": {
+        "type": "report",
+        "id": "QA-731",
+        "title": "الطلب بيختفي مع المحفظة بس",
+        "status_before": "Rejected",
+        "status_after": "Open",
+        "steps": [
+          "افتح صفحة الدفع",
+          "ادفع 450 بالمحفظة",
+          "دوّر على رقم الطلب"
+        ],
+        "steps_on": "الخطوات",
+        "expected": "الطلب يظهر",
+        "expected_on": "Expected",
+        "actual": "الطلب يختفي",
+        "actual_on": "Actual",
+        "proof_label": "رقم الطلب",
+        "proof_text": "مفيش!",
+        "proof_on": "الصورة",
+        "button": "Submit",
+        "button_on": "Submit",
+        "stamp": "SENT"
+      }
+    },
+    {
+      "phase": "solution",
+      "narration": "رد بعد شوية: اتكرر عندي، وبصلّحه. اتقبل!",
+      "say": "رَدّ بَعد شِوَيّة: اتكَرَّر عَندي، وبَصَلَّحه. اتأَبَل!",
+      "tone": "excited",
+      "visual": {
+        "type": "verdict",
+        "attempt": 3,
+        "result": "pass",
+        "id": "QA-731",
+        "title": "الطلب بيختفي مع المحفظة بس",
+        "lines": [
+          {
+            "text": "الخطوات",
+            "ok": true
+          },
+          {
+            "text": "الشرط: المحفظة بس",
+            "ok": true
+          },
+          {
+            "text": "الصورة",
+            "ok": true
+          }
+        ],
+        "from": "Developer",
+        "from_tag": "DEV",
+        "reply": "اتكرر عندي، وبصلّحه",
+        "reply_on": "اتكرر",
+        "stamp": "ACCEPTED",
+        "stamp_on": "اتقبل"
+      }
+    },
+    {
+      "phase": "takeaway",
+      "narration": "غيّر تفصيلة واحدة، صوّر، واكتب الشرط. ساعتها محدش يعرف يرفضك.",
+      "say": "غَيَّر تَفصيلة واحدة، صَوَّر، واكتِب الشَرط. ساعِتها مَحَدِّش يِعرَف يِرفُضَك.",
+      "tone": "serious",
+      "visual": {
+        "type": "steps",
+        "title": "محدش يعرف يرفضك",
+        "items": [
+          {
+            "text": "غيّر تفصيلة واحدة",
+            "on": "غيّر"
+          },
+          {
+            "text": "صوّر الشاشة",
+            "on": "صوّر"
+          },
+          {
+            "text": "اكتب الشرط",
+            "on": "واكتب"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "cta",
+      "narration": "عايز تشتغلها بنفسك؟ سجّل في قايمة الانتظار.",
+      "say": "عايِز تِشتَغَلها بِنَفسَك؟ سَجِّل في أَيمِة الانتِظار.",
+      "tone": "happy",
+      "visual": {
+        "type": "waitlist",
+        "question": "عايز تشتغلها بنفسك؟",
+        "list_on": "سجّل"
+      }
+    }
+  ],
+  "captions": {
+    "youtube": "الـ Bug بتاعك بيترفض كل مرة؟ دي الطريقة اللي محدش يعرف يرفضها.\nسجّل في قايمة الانتظار: https://ramez-qa-waitlist.netlify.app/?src=yt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "instagram": "الـ Bug بتاعك بيترفض كل مرة؟ دي الطريقة اللي محدش يعرف يرفضها.\nاكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "tiktok": "الـ Bug بتاعك بيترفض كل مرة؟ دي الطريقة اللي محدش يعرف يرفضها.\nسجّل في قايمة الانتظار: https://ramez-qa-waitlist.netlify.app/?src=tt\nصوت الفيديو مولّد بالذكاء الاصطناعي",
+    "facebook": "الـ Bug بتاعك بيترفض كل مرة؟ دي الطريقة اللي محدش يعرف يرفضها.\nاكتب QA في الكومنتات وهبعتلك لينك قايمة الانتظار\nصوت الفيديو مولّد بالذكاء الاصطناعي"
+  }
+}

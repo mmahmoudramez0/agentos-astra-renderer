@@ -79,7 +79,7 @@ export const Space: React.FC<{ cam: { x: number; y: number; z: number; rx: numbe
         <div style={{ position: "absolute", left: -2600, top: -2200, width: 5200, height: 4400, backgroundImage: "linear-gradient(rgba(110,196,186,0.30) 3px, transparent 3px), linear-gradient(90deg, rgba(110,196,186,0.30) 3px, transparent 3px)", backgroundSize: "200px 200px", maskImage: "radial-gradient(ellipse 46% 46% at 50% 50%, black 0%, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse 46% 46% at 50% 50%, black 0%, transparent 100%)" }} />
       </P3>
       {/* distant blurred UI, for depth */}
-      {Array.from({ length: 34 }, (_, i) => {
+      {Array.from({ length: 52 }, (_, i) => {
         const x = -700 + i * -400 + random(`gx${i}`) * 260, y = -760 + random(`gy${i}`) * 1500, z = -700 - random(`gz${i}`) * 1000;
         if (Math.abs(x - cam.x) > 1900) return null;
         const w = 260 + random(`gw${i}`) * 200;
@@ -92,8 +92,8 @@ export const Space: React.FC<{ cam: { x: number; y: number; z: number; rx: numbe
         );
       })}
       {/* near dust */}
-      {Array.from({ length: 100 }, (_, i) => {
-        const x = 700 - random(`px${i}`) * 13500, y = -800 + ((random(`py${i}`) * 1700 - f * (0.8 + random(`ps${i}`) * 1.6)) % 1700 + 1700) % 1700, z = -500 + random(`pz${i}`) * 1000;
+      {Array.from({ length: 156 }, (_, i) => {
+        const x = 700 - random(`px${i}`) * 21000, y = -800 + ((random(`py${i}`) * 1700 - f * (0.8 + random(`ps${i}`) * 1.6)) % 1700 + 1700) % 1700, z = -500 + random(`pz${i}`) * 1000;
         if (Math.abs(x - cam.x) > 1200) return null;
         const d = 5 + random(`pd${i}`) * 9;
         return <P3 key={i} x={x} y={y} z={z}><div style={{ position: "absolute", left: 0, top: 0, width: d, height: d, borderRadius: "50%", background: mood > 0.5 ? "#F87171" : "#9BE0D7", opacity: 0.55, filter: z > 200 ? "blur(3px)" : undefined }} /></P3>;

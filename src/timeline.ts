@@ -2,7 +2,7 @@
 export type W = { t: string; s: number; e: number }; // absolute frames
 export type Visual = { type: string; [k: string]: any };
 export type PropsBeat = { visual: Visual; durationInFrames: number; audio?: string; words: { text: string; startFrame: number; endFrame: number }[] };
-export type FilmProps = { beats: PropsBeat[]; endCard: { durationInFrames: number; line1: string; line2: string; question?: string }; aiLabel: string; headerLabel?: string; audio: string };
+export type FilmProps = { beats: PropsBeat[]; endCard: { durationInFrames: number; line1: string; line2: string; question?: string }; aiLabel: string; headerLabel?: string; audio: string; format?: string };
 export type Q = Record<string, number>;
 export type Beat = { i: number; type: string; v: Visual; a: number; z: number; w: W[]; q: Q; x: number; y: number };
 type Pose = [f: number, dx: number, dy: number, z: number, rx: number, ry: number, whip?: boolean];
@@ -28,6 +28,7 @@ const CUES: Record<string, (b: any, v: Visual) => Q> = {
   proof: (b, v) => { const q: Q = { calm: b.a - 3, reply: cue(b, v.reply_on, 0.35), badge: cue(b, v.badge_on, 0.8) + 4 }; if (v.loud_on) q.loud = cue(b, v.loud_on, 0.6); return q; },
   steps: (b, v) => { const q: Q = { in: b.a - 4 }; v.items.forEach((x: any, i: number) => (q[`x${i}`] = cue(b, x.on, 0.15 + i * 0.27) - 1)); return q; },
   compare: (b, v) => ({ in: b.a - 4, left: cue(b, v.left.on, 0.1) - 1, right: cue(b, v.right.on, 0.42) - 1, verdict: Math.min(cue(b, v.verdict_on, 0.75), b.z - 24) }),
+  verdict: (b, v) => { const stamp = cue(b, v.stamp_on, 0.75); return { card: b.a - 4, reply: cue(b, v.reply_on, 0.3) - 1, stamp: Math.min(stamp, b.z - 20) }; },
   waitlist: (b, v) => { const list = cue(b, v.list_on, 0.4) - 1, last = b.w.length ? b.w[b.w.length - 1].e : b.a + 34; const url = Math.max(list + 14, Math.min(last - 8, list + 26)); return { end: b.a - 3, list, url, join: Math.max(url + 20, last + 18) }; },
 };
 const POSES: Record<string, (q: Q, b: Beat) => Pose[]> = {
@@ -39,6 +40,7 @@ const POSES: Record<string, (q: Q, b: Beat) => Pose[]> = {
   proof: (q, b) => [[b.a + 9, 0, 0, -120, -8, 20, true], [q.reply + 6, 0, 10, -40, -2, 6], [q.badge, 0, 20, -10, 0, -6]],
   steps: (q, b) => { const p: Pose[] = [[b.a + 9, 0, 0, -160, -9, 18, true]]; b.v.items.forEach((_: any, i: number) => p.push([q[`x${i}`] + 7, 0, -40 + i * 40, 20 + i * 15, -2, i % 2 ? 9 : -9, true])); return p; },
   compare: (q, b) => [[b.a + 9, 0, 0, -150, -8, 18, true], [q.left + 8, 40, -40, 20, -2, 9, true], [q.right + 8, -40, 40, 30, 2, -9, true], [q.verdict + 8, 0, 0, -70, 0, 5, true]],
+  verdict: (q, b) => [[b.a + 9, 0, 0, -130, -8, 18, true], [q.reply + 7, 0, 40, 10, 2, -7, true], [q.stamp - 2, 0, 10, 20, 0, 3], [q.stamp + 5, 0, -10, b.v.result === "pass" ? -60 : 50, 0, -5, true]],
   waitlist: (q, b) => [[b.a + 11, 0, 0, -220, -12, 24, true], [q.url + 4, 0, 10, 0, -3, 4]],
 };
 const SOUNDS: Record<string, (q: Q, b: Beat) => Snd[]> = {
@@ -52,13 +54,14 @@ const SOUNDS: Record<string, (q: Q, b: Beat) => Snd[]> = {
   proof: (q, b) => { const s: Snd[] = [[b.a - 6, "whoosh", 0.85], [q.reply, "whooshS", 0.5], [q.reply + 3, "pop", 0.6], [q.reply + 7, "pop", 0.6], [q.badge, "success", 0.8]]; if (q.loud) s.push([q.loud, "pop", 0.4]); return s; },
   steps: (q, b) => { const s: Snd[] = [[b.a - 6, "whoosh", 0.85]]; b.v.items.forEach((_: any, i: number) => s.push([q[`x${i}`], "whooshS", 0.5], [q[`x${i}`] + 6, "thud", 0.6], [q[`x${i}`] + 12, "pop", 0.5])); return s; },
   compare: (q, b) => [[b.a - 6, "whoosh", 0.85], [q.left, "whooshS", 0.55], [q.left + 6, "thud", 0.6], [q.right, "whooshS", 0.55], [q.right + 6, "thud", 0.6], [q.verdict, "impact", 0.7], ...((b.v.verdict_bad ? [[q.verdict + 1, "buzz", 0.6]] : [[q.verdict + 2, "pop", 0.7]]) as Snd[])],
+  verdict: (q, b) => [[b.a - 6, "whoosh", 0.85], [q.card + 8, "thud", 0.5], [q.reply, "whooshS", 0.5], [q.reply + 4, "pop", 0.7], [q.stamp - 7, "riser", 0.6], [q.stamp, "impact", 1], b.v.result === "pass" ? [q.stamp + 3, "success", 0.95] : [q.stamp + 1, "buzz", 0.85]],
   waitlist: (q, b) => [[b.a - 8, "whoosh", 0.95], [q.end + 8, "thud", 0.6], [q.list, "whooshS", 0.5], [q.list + 7, "impact", 0.6], [q.url, "pop", 0.8], [q.join, "click", 1], [q.join + 3, "success", 0.55]],
 };
 const SHAKES: Record<string, (q: Q, b: Beat) => [number, number][]> = {
   hook: (q) => [[q.stamp, 1.1], [q.hit, 0.7]],
   chat: (q, b) => (b.v.extras || []).map((x: any, i: number) => [q[`x${i}`] + (x.kind === "lost" ? 3 : 4), x.kind === "lost" ? 0.8 : 0.25] as [number, number]),
   site: (q, b) => (b.v.outcome === "bug" ? [[q.done, 0.6]] : []), phone: (q) => [[q.notice + 1, 0.35], [q.miss, 0.6]], report: (q) => [[q.button + 5, 0.5]], proof: () => [],
-  steps: (q, b) => b.v.items.map((_: any, i: number) => [q[`x${i}`] + 6, 0.25]), compare: (q) => [[q.verdict, 0.5]], waitlist: (q) => [[q.list + 7, 0.3]],
+  steps: (q, b) => b.v.items.map((_: any, i: number) => [q[`x${i}`] + 6, 0.25]), compare: (q) => [[q.verdict, 0.5]], verdict: (q, b) => [[q.stamp, b.v.result === "pass" ? 0.6 : 1]], waitlist: (q) => [[q.list + 7, 0.3]],
 };
 
 export type Key = { f: number; x: number; y: number; z: number; rx: number; ry: number; whip?: boolean };
@@ -94,7 +97,7 @@ export const plan = (p: FilmProps) => {
   });
   const clean = keys.filter((k, i) => i === 0 || k.f > keys[i - 1].f);
   const lastWord = Math.max(0, ...beats.flatMap((b) => b.w.map((x) => x.e)));
-  return { T, beats, keys: clean, shakes, sounds: sounds.filter((s) => s[0] < T), hits: hits.filter((h) => h >= 0 && h < T).sort((x, y) => x - y), lastWord, calmFrom: (beats.find((b) => b.type === "proof") || beats[beats.length - 1]).a };
+  return { T, beats, keys: clean, shakes, sounds: sounds.filter((s) => s[0] < T), hits: hits.filter((h) => h >= 0 && h < T).sort((x, y) => x - y), lastWord, calmFrom: (beats.find((b) => b.type === "proof" || (b.type === "verdict" && b.v.result === "pass")) || beats[beats.length - 1]).a };
 };
 export type Plan = ReturnType<typeof plan>;
 export { WHIP };

@@ -6,12 +6,15 @@
 //        node scripts/build.mjs --dry  (offline test: tone audio, even word timing)
 import fs from "node:fs";
 import { runFfmpeg, hookProblem } from "./lib.mjs";
-import { validateVisual, validateScenes, wordsOf, norm } from "./scenes.mjs";
+import { validateVisual, validateScenes, validateEscalation, PHASES, wordsOf, norm } from "./scenes.mjs";
 import { mix } from "./sfx.mjs";
 
 const DRY = process.argv.includes("--dry");
-const cfg = JSON.parse(fs.readFileSync("work/config.json", "utf8"));
+const base = JSON.parse(fs.readFileSync("work/config.json", "utf8"));
 const sb = JSON.parse(fs.readFileSync("work/storyboard.json", "utf8"));
+// The script format ("arc30" or "escalation") overrides words, beats and length.
+const FORMAT = sb.format || "arc30";
+const cfg = { ...base, ...((base.formats || {})[FORMAT] || {}) };
 const FPS = cfg.fps;
 const TONES = ["angry", "excited", "serious", "happy", "calm", "sad", "fearful"];
 
@@ -23,11 +26,13 @@ const errors = [];
 const need = (cond, msg) => { if (!cond) errors.push(msg); };
 need(sb.pillar === "faceless", "pillar must be faceless");
 need(typeof sb.topic === "string" && sb.topic.length > 0, "topic is required");
+need(FORMAT === "arc30" || Boolean((base.formats || {})[FORMAT]), `format must be arc30 or one of ${Object.keys(base.formats || {}).join(", ")}`);
 const beats = Array.isArray(sb.beats) ? sb.beats : [];
 need(beats.length >= cfg.beats_min && beats.length <= cfg.beats_max, `beats must be ${cfg.beats_min}-${cfg.beats_max}`);
 need(beats.length > 0 && beats[beats.length - 1].visual && beats[beats.length - 1].visual.type === "waitlist", "the last beat must be a waitlist scene");
 need(beats.filter((x) => x.visual && x.visual.type === "waitlist").length === 1, "only the last beat may be a waitlist scene");
 validateScenes(beats, need, { demoMin: cfg.demo_scenes_min });
+if (FORMAT === "escalation") validateEscalation(beats, need); else need(!beats.some((b) => b.visual?.type === "verdict"), "verdict scenes belong to the escalation format");
 
 const allNarration = beats.map((b) => b.narration || "").join(" ");
 const wc = words(allNarration).length;
@@ -149,6 +154,8 @@ const post = async (path, init) => {
   throw new Error("Munsit kept returning errors");
 };
 
+// A verdict stays on screen for a moment before the next scene: the stamp is the payoff.
+const pauseAfter = (i) => { const v = beats[i].visual || {}; return i === 0 ? cfg.pause_hook_s : v.type === "verdict" ? (v.result === "pass" ? cfg.pause_pass_s ?? 0.9 : cfg.pause_fail_s ?? 0.5) : cfg.pause_beat_s; };
 const toneOf = (i) => beats[i].tone || (i === 0 ? "angry" : i === beats.length - 1 ? "happy" : "serious");
 const speech = () => beats.map((b, i) => `${i === 0 || toneOf(i) !== toneOf(i - 1) ? `[${toneOf(i)}] ` : ""}${b.say.trim()}${i < beats.length - 1 ? ` <break time="${i === 0 ? 260 : 120}ms"/>` : ""}`).join(" ");
 
@@ -181,7 +188,7 @@ const tighten = (t) => {
   let pos = 0, tot = L;
   for (let i = 0; i < W.length - 1; i++) {
     if (W[i].b === W[i + 1].b) continue;
-    const p = W[i].b === 0 ? cfg.pause_hook_s : cfg.pause_beat_s;
+    const p = pauseAfter(W[i].b);
     let c = W[i].e, best = 1e9;
     for (let x = W[i].e - 0.06; x <= W[i + 1].s + 0.06; x += 0.005) { const r = rms(x); if (r < best) { best = r; c = x; } }
     const seg = y.slice(Math.round(pos * SR), Math.round(c * SR)), n = Math.round(0.006 * SR);
@@ -200,7 +207,7 @@ try {
   let timed, info = {};
   if (DRY) {
     let x = cfg.lead_s;
-    timed = beats.flatMap((b, bi) => { const r = words(b.narration).map((text) => { const s = x; x += 0.38; return { b: bi, text, s, e: x - 0.03 }; }); x += bi === 0 ? cfg.pause_hook_s : cfg.pause_beat_s; return r; });
+    timed = beats.flatMap((b, bi) => { const r = words(b.narration).map((text) => { const s = x; x += 0.38; return { b: bi, text, s, e: x - 0.03 }; }); x += pauseAfter(bi); return r; });
     runFfmpeg(["-y", "-f", "lavfi", "-i", `sine=frequency=220:sample_rate=48000:duration=${x}`, "-af", "volume=-12dB", "-ac", "1", "-c:a", "pcm_s16le", "public/work/voice.wav"]);
   } else {
     let best = null; const log = [];
@@ -220,13 +227,18 @@ try {
     return { visual: b.visual, durationInFrames: to - from, words: timed.filter((w) => w.b === i).map((w) => ({ text: w.text, startFrame: Math.max(0, F(w.s) - from), endFrame: Math.max(F(w.s) - from + 1, F(w.e) - from) })) };
   });
   const endFrames = Math.round(cfg.end_card.seconds * FPS);
-  const props = { beats: outBeats, endCard: { durationInFrames: endFrames, line1: cfg.end_card.line1, line2: cfg.end_card.line2, question: cfg.end_card.question }, aiLabel: cfg.ai_label, headerLabel: "", audio: "work/mix.wav" };
+  const props = { beats: outBeats, endCard: { durationInFrames: endFrames, line1: cfg.end_card.line1, line2: cfg.end_card.line2, question: cfg.end_card.question }, aiLabel: cfg.ai_label, headerLabel: "", audio: "work/mix.wav", format: FORMAT, limits: { min_s: cfg.faceless_min_s, max_s: cfg.faceless_max_s } };
   const frames = outBeats.reduce((s, b) => s + b.durationInFrames, 0) + endFrames, seconds = frames / FPS, bad = [];
   if (seconds < cfg.faceless_min_s || seconds > cfg.faceless_max_s) bad.push(`video would be ${seconds.toFixed(1)} s; must be ${cfg.faceless_min_s}-${cfg.faceless_max_s} s. Shorten or lengthen the narration.`);
   outBeats.forEach((b, i) => { const d = b.durationInFrames / FPS; if (i < outBeats.length - 1 && (d < cfg.beat_min_s || d > cfg.beat_max_s)) bad.push(`beat ${i + 1} lasts ${d.toFixed(1)} s; must be ${cfg.beat_min_s}-${cfg.beat_max_s} s (move words to another beat)`); });
+  let phases;
+  if (cfg.phase_ends) {
+    phases = {}; let x = 0; outBeats.forEach((b, i) => { x += b.durationInFrames / FPS; phases[beats[i].phase] = Number(x.toFixed(1)); });
+    for (const p of PHASES) if (cfg.phase_ends[p] && phases[p] !== undefined) { const [lo, hi] = cfg.phase_ends[p]; if (phases[p] < lo || phases[p] > hi) bad.push(`${p} ends at ${phases[p]} s; must end between ${lo} and ${hi} s (${phases[p] < lo ? "add" : "cut"} words before it)`); }
+  }
   fs.writeFileSync("work/props.json", JSON.stringify(props));
   const sound = bad.length ? null : await mix("public/work/voice.wav", "public/work/mix.wav");
-  console.log(JSON.stringify({ ok: !bad.length, seconds, frames, words: wc, ...info, sound, errors: bad }));
+  console.log(JSON.stringify({ ok: !bad.length, seconds, frames, words: wc, format: FORMAT, phases, ...info, sound, errors: bad }));
   process.exit(bad.length ? 2 : 0);
 } catch (e) {
   console.log(JSON.stringify({ ok: false, errors: [String(e.message || e)] }));

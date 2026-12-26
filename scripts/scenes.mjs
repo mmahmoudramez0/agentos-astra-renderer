@@ -3,7 +3,7 @@
 export const wordsOf = (t) => String(t || "").trim().split(/\s+/).filter(Boolean);
 export const norm = (t) => String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/[؟?!.،,:;"“”…]/g, "").trim().toLowerCase();
 export const DEMO = ["site", "phone", "report", "steps"];
-export const TYPES = ["hook", "chat", ...DEMO, "proof", "compare", "waitlist"];
+export const TYPES = ["hook", "chat", ...DEMO, "proof", "compare", "verdict", "waitlist"];
 
 export const validateVisual = (v, L, spoken, need) => {
   const said = spoken.map(norm);
@@ -57,6 +57,15 @@ export const validateVisual = (v, L, spoken, need) => {
   }
   if (v.type === "steps") { T(v, "title", 24); need(Array.isArray(v.items) && v.items.length >= 2 && v.items.length <= 3, `${L} items must have 2-3 entries`); order((v.items || []).map((x, i) => { T(x, "text", 24, `items[${i}].text`); return ON(x, "on", `items[${i}].on`); }), "items"); }
   if (v.type === "compare") { for (const k of ["right", "left"]) { need(v[k] && typeof v[k] === "object", `${L} ${k} is required`); T(v[k] || {}, "title", 14, `${k}.title`); T(v[k] || {}, "text", 42, `${k}.text`); } T(v, "verdict", 26); order([ON(v.left || {}, "on", "left.on"), ON(v.right || {}, "on", "right.on"), ON(v, "verdict_on")], "left.on, right.on, verdict_on"); }
+  if (v.type === "verdict") {
+    need([1, 2, 3].includes(v.attempt), `${L} attempt must be 1, 2 or 3`); need(["fail", "pass"].includes(v.result), `${L} result must be fail or pass`);
+    T(v, "id", 10); T(v, "title", 32); T(v, "stamp", 12); need(/^[A-Z ]+$/.test(v.stamp || ""), `${L} stamp must be English capitals, like REJECTED or ACCEPTED`);
+    T(v, "from", 14); T(v, "from_tag", 3); T(v, "reply", 28);
+    need(Array.isArray(v.lines) && v.lines.length === 3, `${L} lines must have exactly 3 entries (what this attempt contains, ok true, or lacks, ok false)`);
+    (v.lines || []).forEach((l, i) => { T(l, "text", 24, `lines[${i}].text`); need(typeof l.ok === "boolean", `${L} lines[${i}].ok must be true or false`); });
+    if (v.result === "pass") need((v.lines || []).every((l) => l.ok), `${L} an accepted attempt has every line ok`); else need((v.lines || []).some((l) => !l.ok), `${L} a rejected attempt must show what is missing (ok false)`);
+    order([ON(v, "reply_on"), ON(v, "stamp_on")], "reply_on, stamp_on");
+  }
   if (v.type === "waitlist") { T(v, "question", 26); ON(v, "list_on"); }
 };
 
@@ -66,4 +75,20 @@ export const validateScenes = (beats, need, { demoMin }) => {
   need(beats.filter((b) => b.visual && b.visual.type === "hook").length === 1, "only beat 1 may be a hook scene");
   need(beats.filter((b) => b.visual && DEMO.includes(b.visual.type)).length >= demoMin, `use at least ${demoMin} of the demo scenes ${DEMO.join(", ")}`);
   for (let i = 1; i < beats.length; i++) if (beats[i].visual && beats[i - 1].visual && beats[i].visual.type === beats[i - 1].visual.type) need(false, `beats ${i} and ${i + 1} use the same scene type`);
+};
+
+// Format "escalation": hook, attempt 1 rejected, attempt 2 rejected, the solution accepted, takeaway, waitlist.
+export const PHASES = ["hook", "attempt1", "attempt2", "solution", "takeaway", "cta"];
+export const validateEscalation = (beats, need) => {
+  beats.forEach((b, i) => need(PHASES.includes(b.phase), `beat ${i + 1}: phase must be one of ${PHASES.join(", ")}`));
+  const idx = beats.map((b) => PHASES.indexOf(b.phase));
+  need(idx.every((x, i) => i === 0 || (x >= idx[i - 1] && x - idx[i - 1] <= 1)), "phases must run hook, attempt1, attempt2, solution, takeaway, cta, with none missing");
+  for (const p of ["hook", "takeaway", "cta"]) need(beats.filter((b) => b.phase === p).length === 1, `phase ${p} must be exactly 1 beat`);
+  [["attempt1", 1, "fail"], ["attempt2", 2, "fail"], ["solution", 3, "pass"]].forEach(([p, n, r]) => {
+    const g = beats.filter((b) => b.phase === p), last = g[g.length - 1];
+    need(g.length >= 2, `phase ${p} needs the action first and then its verdict (at least 2 beats)`);
+    need(g.filter((b) => b.visual?.type === "verdict").length === 1 && last?.visual?.type === "verdict" && last.visual.attempt === n && last.visual.result === r, `phase ${p} must end with its only verdict scene: attempt ${n}, result ${r}`);
+  });
+  const ids = new Set(beats.filter((b) => b.visual?.type === "verdict").map((b) => b.visual.id)); need(ids.size <= 1, "the three verdicts must be about the same ticket id");
+  const ok = beats.filter((b) => b.visual?.type === "verdict").map((b) => (b.visual.lines || []).filter((l) => l.ok).length); need(ok.length === 3 && ok[1] > ok[0], "attempt 2 must be better than attempt 1 (more lines ok)");
 };

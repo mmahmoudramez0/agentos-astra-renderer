@@ -126,7 +126,7 @@ const clock = (t: string, f: number) => { const p = String(t).split(":").map(Num
 /* ---------- chat: someone pushes back, and the pressure piles up around it ---------- */
 export const Chat: React.FC<SP> = ({ b: B }) => {
   const f = useCurrentFrame(), v = B.v, q = B.q, ex: any[] = v.extras || [], ltr = !/[\u0600-\u06FF]/.test(v.text);
-  const term = pop(f, q.term, 15, 120), msg = pop(f, q.msg, 13, 200), first = ex.length ? q.x0 : 1e9, push = pop(f, first, 20, 70);
+  const term = pop(f, q.term, 15, 120), msg = pop(f, q.msg, 13, 200), solo = ex.length === 1 && ex[0].kind === "note", first = ex.length && !solo ? q.x0 : 1e9, push = pop(f, first, 20, 70);
   const reply = q.reply ?? 1e9, back = pop(f, reply - 8, 18, 110), rt = v.reply ? String(v.reply.text) : "";
   const typedReply = f < reply + 9 ? typed(rt, f, reply - 1, reply + 8) : rt.slice(0, Math.max(0, Math.round(rt.length * (1 - Math.max(0, f - reply - 11) / 14))));
   const text = typed(v.text, f, q.type, q.type + 15), gone = v.reply ? reply : 1e9;
@@ -139,17 +139,17 @@ export const Chat: React.FC<SP> = ({ b: B }) => {
           <div dir="ltr" style={{ padding: "26px 30px", fontFamily: MONO, fontSize: 30, lineHeight: 1.75, color: "#CBD5E1" }}>{v.terminal.map((l: string, i: number) => <div key={i} style={{ whiteSpace: "pre", opacity: f > q.term + 4 + i * 5 ? 1 : 0, color: i === 0 ? "#F8FAFC" : C.tealBright }}>{l}</div>)}</div>
         </Slab>
       </P3> : null}
-      <P3 g x={40} y={(v.terminal ? 60 : 0) + (1 - msg) * 500 - (push - back) * 60} z={60 - Math.max(0, push - back) * 330 + back * 40} ry={-9} rx={3} o={Math.min(1, msg * 2)}>
+      <P3 g x={40} y={(v.terminal ? 60 : solo ? -90 : 0) + (1 - msg) * 500 - (push - back) * 60} z={60 - Math.max(0, push - back) * 330 + back * 40} ry={-9} rx={3} o={Math.min(1, msg * 2)}>
         <Slab w={820} h={back > 0.02 ? 330 + back * 110 : 330} face={PAPER} edge="#8FA3AC" border="#FFFFFF">
           <div style={{ padding: "30px 36px", color: C.ink }}>
             <div dir="ltr" style={{ display: "flex", alignItems: "center", gap: 20 }}><Avatar t={v.from_tag} c="#4B6EA8" /><div style={{ fontSize: 36, fontWeight: 900 }}>{v.from}</div><div style={{ fontSize: 26, color: "#64748B", fontWeight: 600 }}>6:42 PM</div></div>
-            <div dir={ltr ? "ltr" : "rtl"} style={{ marginTop: 26, background: C.ink, color: "#fff", borderRadius: "8px 30px 30px 30px", padding: "20px 32px", fontSize: fit(v.text, 660, 54), fontWeight: 900, lineHeight: "76px", height: 76, boxSizing: "content-box", ...one }}><Mixed text={text} /><span style={{ opacity: f % 10 < 5 ? 1 : 0, color: C.tealBright }}>|</span></div>
+            <div dir={ltr ? "ltr" : "rtl"} style={{ marginTop: 26, background: C.ink, color: "#fff", borderRadius: "8px 30px 30px 30px", padding: "20px 32px", fontSize: fit(v.text, 660, 54), fontWeight: 900, lineHeight: "76px", height: 76, boxSizing: "content-box", ...one }}>{f < q.type ? <span style={{ letterSpacing: 10, color: C.tealBright }}>{"•".repeat(1 + (Math.floor(f / 5) % 3))}</span> : <><Mixed text={text} /><span style={{ opacity: f % 10 < 5 ? 1 : 0, color: C.tealBright }}>|</span></>}</div>
             {back > 0.02 ? <div style={{ marginTop: 34, opacity: back, height: 84, borderRadius: 24, border: `4px solid ${f > reply + 9 ? C.red : "#94A3B8"}`, background: "#fff", display: "flex", alignItems: "center", padding: "0 28px", fontSize: fit(rt, 660, 40), fontWeight: 800, color: f > reply + 9 ? C.red : C.ink, ...one }}>{typedReply}<span style={{ opacity: f % 8 < 4 ? 1 : 0 }}>|</span></div> : null}
           </div>
         </Slab>
       </P3>
       {ex.map((x, i) => {
-        const at = q[`x${i}`], s = pop(f, at, 13, 155), later = i === 0 ? pop(f, ex.length > 1 ? q.x1 : 1e9, 20, 80) : 0, S = SLOT[i], o = out(f, gone - 8);
+        const at = q[`x${i}`], s = pop(f, at, 13, 155), later = i === 0 ? pop(f, ex.length > 1 ? q.x1 : 1e9, 20, 80) : 0, S = solo ? { x: -20, y: 262, ry: 9 } : SLOT[i], o = out(f, gone - 8);
         if (f < at || f >= gone) return null;
         const pos = { x: S.x + (1 - s) * (i % 2 ? -800 : i ? 700 : -900) + later * 150, y: S.y - later * 215 + (1 - s) * (i === 2 ? -400 : 100), z: 190 - later * 260 - (i ? 40 : 0), ry: (1 - s) * -80 + S.ry, rx: -3, o };
         if (x.kind === "countdown") return <P3 g key={i} {...pos}><Slab w={690} h={350} border="rgba(239,68,68,0.75)" glow="rgba(239,68,68,0.35)"><div style={{ textAlign: "center", paddingTop: 30, fontSize: fit(x.text, 600, 46), fontWeight: 900, ...one }}><Mixed text={x.text} latinColor={C.tealBright} /></div><div dir="ltr" style={{ textAlign: "center", fontSize: 124, fontWeight: 1000, lineHeight: 1.25, color: "#FCA5A5", fontVariantNumeric: "tabular-nums" }}>{clock(x.timer || "10:00:00", f - at)}</div><div style={{ margin: "14px 50px 0", height: 14, borderRadius: 7, background: "rgba(255,255,255,0.14)" }}><div style={{ width: `${lerp(f, at, at + 50, 60, 8)}%`, height: 14, borderRadius: 7, background: C.red }} /></div></Slab></P3>;
@@ -281,6 +281,29 @@ export const Compare: React.FC<SP> = ({ b: B }) => {
     <>
       <Side d={v.right} at={q.right} dir={-1} /><Side d={v.left} at={q.left} dir={1} />
       {vd > 0 ? <P3 g y={290} z={150 + (1 - Math.min(1, vd)) * 700} rz={-2}><Slab w={800} h={150} r={36} depth={24} face={v.verdict_bad ? "linear-gradient(180deg,#EF4444,#B91C1C)" : "linear-gradient(180deg,#7ED2C8,#4F978F)"} edge={v.verdict_bad ? "#5B0F0F" : "#22504B"} border={v.verdict_bad ? "#FCA5A5" : "#C8F4ED"}><div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: fit(v.verdict, 700, 58), fontWeight: 1000, color: v.verdict_bad ? "#fff" : "#0E1728", ...one }}><Mixed text={v.verdict} /></div></Slab></P3> : null}
+    </>
+  );
+};
+
+/* ---------- verdict: one attempt gets judged. Red stamp = rejected, green stamp = accepted ---------- */
+export const Verdict: React.FC<SP> = ({ b: B }) => {
+  const f = useCurrentFrame(), v = B.v, q = B.q, a = pop(f, q.card, 14, 130), r = pop(f, q.reply, 13, 170), land = q.stamp, st = slam(f, land), hit = pulse(f, land, 10), done = f >= land, ok = v.result === "pass", col = ok ? C.green : C.red;
+  return (
+    <>
+      <P3 g y={-150 + (1 - a) * -600 - hit * 0} z={-hit * 90} ry={-7 + Math.sin(f / 30) * 2.5} rx={5 - hit * 10} o={Math.min(1, a * 2)}>
+        <Slab w={850} h={520} depth={36} border={done ? col : undefined} glow={done ? (ok ? "rgba(34,197,94,0.5)" : "rgba(239,68,68,0.55)") : undefined}>
+          <div style={abs(40, 32, { right: 40, display: "flex", justifyContent: "space-between", alignItems: "center" })}><div style={{ fontSize: 34, fontWeight: 800, color: C.tealBright }}><E>{v.id}</E></div><div style={{ fontSize: 34, fontWeight: 900, padding: "4px 28px", borderRadius: 30, background: "rgba(203,213,225,0.16)", color: C.text }}>{["", "المحاولة الأولى", "المحاولة التانية", "المحاولة التالتة"][v.attempt]}</div></div>
+          <div style={abs(40, 110, { right: 40, fontSize: fit(v.title, 740, 48), fontWeight: 900, lineHeight: 1.35, ...one })}><Mixed text={v.title} /></div>
+          {v.lines.map((l: any, i: number) => <div key={i} style={abs(40, 208 + i * 92, { right: 40, height: 76, borderRadius: 20, display: "flex", alignItems: "center", gap: 20, padding: "0 24px", background: l.ok ? "rgba(110,196,186,0.14)" : "rgba(203,213,225,0.07)", border: `3px ${l.ok ? "solid" : "dashed"} ${l.ok ? "rgba(110,196,186,0.45)" : "rgba(203,213,225,0.35)"}`, boxSizing: "border-box", ...one })}>
+            <svg width="40" height="40" viewBox="0 0 24 24">{l.ok ? <path d="M5 12.5 L10 17 L19 7.5" stroke={C.tealBright} strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M6 12 H18" stroke="#94A3B8" strokeWidth="3.4" strokeLinecap="round" />}</svg>
+            <span style={{ fontSize: fit(l.text, 600, 38), fontWeight: 800, color: l.ok ? C.text : "#94A3B8" }}><Mixed text={l.text} /></span></div>)}
+        </Slab>
+        <P3 x={-10} y={20} z={80 + (1 - st) * 900} rz={(ok ? -7 : -10) + (1 - st) * -16} s={1 + hit * 0.05} o={f >= land - 6 ? 1 : 0}><Stamp text={v.stamp} color={col} size={fit(v.stamp, 600, 118, 0.68)} /></P3>
+        {!ok ? <Sparks at={land} x={-10} y={20} z={110} /> : null}
+      </P3>
+      <P3 g x={(1 - r) * 800} y={270} z={120} ry={9 + (1 - r) * -60} rx={3} o={Math.min(1, r * 2)}>
+        <Slab w={800} h={210} face={PAPER} edge="#8FA3AC" border="#FFFFFF"><div style={{ display: "flex", alignItems: "center", gap: 26, height: "100%", padding: "0 32px", color: C.ink }} dir="ltr"><Avatar t={v.from_tag} c="#4B6EA8" size={92} /><div style={{ flex: 1 }}><div style={{ fontSize: 30, fontWeight: 900, color: "#475569" }}>{v.from}</div><div dir="rtl" style={{ textAlign: "right", fontSize: fit(v.reply, 560, 50), fontWeight: 1000, lineHeight: 1.5, ...one }}><Mixed text={v.reply} /></div></div></div></Slab>
+      </P3>
     </>
   );
 };

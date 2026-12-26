@@ -1,5 +1,6 @@
 {
   "pillar": "faceless",
+  "format": "arc30",
   "topic": "نسخة جديدة وصلتك قبل الـ Release بساعة: ابدأ بـ Smoke Test",
   "hook": "باقي ساعة على الـ Release.",
   "previous_cta_variant_id": "cta1",

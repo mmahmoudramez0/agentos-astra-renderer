@@ -63,7 +63,6 @@
     "هذي",
     "هذه",
     "كذا",
-    "مرة",
     "حقك",
     "تسوي",
     "سوي",
@@ -177,6 +176,40 @@
       "first_frame_bright_min": 0.03,
       "moving_steps_min": 8,
       "hit_min": 5
+    }
+  },
+  "formats": {
+    "arc30": {},
+    "escalation": {
+      "words_min": 106,
+      "words_max": 124,
+      "beats_min": 10,
+      "beats_max": 14,
+      "demo_scenes_min": 3,
+      "questions_min": 2,
+      "exclamations_min": 3,
+      "faceless_min_s": 45,
+      "faceless_max_s": 55,
+      "phase_ends": {
+        "hook": [
+          2.2,
+          4.5
+        ],
+        "attempt1": [
+          11,
+          17
+        ],
+        "attempt2": [
+          23,
+          31
+        ],
+        "solution": [
+          39,
+          49
+        ]
+      },
+      "pause_fail_s": 0.5,
+      "pause_pass_s": 0.9
     }
   }
 }
